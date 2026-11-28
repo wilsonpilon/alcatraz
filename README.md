@@ -6,15 +6,15 @@ com caracteres semigráficos. A nova versão pretende trazer ambientes
 ilustrados, inventário gráfico e música, inspirando-se na apresentação MSX2
 do projeto [San Quentin](https://github.com/wilsonpilon/sanquentin).
 
-## 5.1 — Machine Gun Kelly: base do mapa
+## 5.9 — Machine Gun Kelly: setores O1–O3
 
-Pré-release: as posições R079, R078 e R077 estão jogáveis. Após as verificações
-mínimas de DOS e modelo, o programa recria o logotipo Disprosoft em SCREEN 2,
-mantém a imagem por cerca de 2,5 a 3 segundos e avança automaticamente para
-a seleção de idioma em SCREEN 5. Use **esquerda/direita** para escolher
-português ou inglês e **Enter** para confirmar; **Esc** retorna ao DOS.
-O diagnóstico, a tela de título e as mensagens posteriores usam o idioma
-escolhido. Em seguida vem o diagnóstico; o programa exige MSX 2+,
+Pré-release: o percurso de R079 até a porta cortada em R035 está jogável.
+Após as verificações mínimas de DOS e modelo, o programa recria o logotipo
+Disprosoft em SCREEN 2, mantém a imagem por cerca de 2,5 a 3 segundos e
+avança automaticamente para a seleção de idioma em SCREEN 5. Use
+**esquerda/direita** para escolher português ou inglês e **Enter** para
+confirmar; **Esc** retorna ao DOS. O diagnóstico, a tela de título e as
+mensagens posteriores usam o idioma escolhido. O programa exige MSX 2+,
 MSX-DOS 2, mapper principal de pelo menos 2048 KB, PSG e MSX-MUSIC/FM. Em sistemas
 anteriores a MSX 2+ ou DOS 2, a mensagem é exibida em texto.
 
@@ -34,16 +34,17 @@ arquivo produz uma mensagem de erro.
 
 Na cela, a cena e o inventário ocupam a parte superior, com texto e comandos
 abaixo. Digite `OLHE`, `PEGUE LENCOL`, `RASGUE LENCOL`, `AMARRE TIRAS`
-ou consulte os demais comandos no [manual](MANUAL.md). Oeste leva às grades
-do guarda; depois de obter a chave e abri-las, é possível chegar ao corredor
-R077. As setas também funcionam; em inglês usam-se N, S, E, W. Objetos
-deixados permanecem na sala correta. As saídas norte e sul de R077 são
-indicadas, mas ainda não são acessíveis. Não há outras salas jogáveis,
-salvamento, parser completo ou música.
+ou consulte os demais comandos no [manual](MANUAL.md). Explore o primeiro
+setor até R024; suborne o guarda em R092, pegue a lanterna em R104 e use a
+serra para abrir a porta em R035. As setas também funcionam; em inglês
+usam-se N, S, E, W. Objetos deixados permanecem na sala correta. A cadeira
+elétrica em R093 e as áreas seguintes ainda não estão acessíveis; salvamento,
+o restante da fuga e a música continuam pendentes.
 
 O mapa de dados contém as 140 posições e os códigos direcionais iniciais do
-BASIC. Apenas as três salas acima estão liberadas; as demais condições e
-alterações de passagem serão implementadas junto com as próximas áreas.
+BASIC. Apenas as salas dos setores O1–O3 e a posição acessível logo além da
+porta de R035 estão liberadas; as demais condições e alterações de passagem
+serão implementadas junto com as próximas áreas.
 
 O mapper é medido pelo total de segmentos do mapper principal informado pelo
 DOS 2, não pela soma dos cartuchos nem pela quantidade livre. A detecção de
@@ -82,8 +83,8 @@ durante as animações, falhas de arquivo e bloqueio em máquina incompatível:
 `pwsh -File tests\run-sc5.ps1 -OpenMSX caminho\openmsx.exe`.
 Para testar a seleção, os dois idiomas, Esc, falha de imagem e ausência de FM:
 `pwsh -File tests\run-language.ps1 -OpenMSX caminho\openmsx.exe`.
-Para testar as três posições, a sequência do guarda, objetos, direções e
-saída em ambos os idiomas:
+Para testar os setores O1–O3, as ações, portas, objetos e saída em ambos os
+idiomas:
 `pwsh -File tests\run-game.ps1 -OpenMSX caminho\openmsx.exe`.
 
 Para comparar a abertura com a listagem BASIC local em

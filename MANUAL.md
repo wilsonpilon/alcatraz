@@ -1,8 +1,8 @@
 # Alcatraz: A Fuga Impossível — manual
 
-**Manual em construção.** O remake implementa o primeiro setor, de R077 até
-R024, com comandos e inventário bilíngues. As demais salas, a fuga completa
-e a música ainda não foram implementadas.
+**Manual em construção.** Os setores O1–O3 estão implementados: do início
+em R079 até a porta cortada em R035, com comandos e inventário bilíngues.
+O restante da fuga e a música ainda não foram implementados.
 
 ## A aventura
 
@@ -57,7 +57,11 @@ aceitos os nomes completos. Da cela R079, oeste leva às grades e ao guarda
 em R078. A passagem oeste dali leva a R077 depois que as grades forem abertas.
 A partir de R077, siga N, N, L, L, L, S até as grades de R066; abra-as com a
 chave e siga O, O até R064. De R064, siga L, L, N, N, N para chegar à serra
-em R024. As outras saídas continuam bloqueadas ou ainda não implementadas.
+em R024. Continue S, S, O, O, O, S, S, S, L até o guarda em R092; dê-lhe
+dinheiro e siga S, O, O até R104 para pegar a lanterna. Volte por L, L, N,
+O, N, N, N, N até R035. Conecte e ligue a serra, corte a porta e siga N
+para R021; S retorna a R035. A passagem para a cadeira elétrica em R093 e
+as demais áreas continuam bloqueadas ou ainda não implementadas.
 
 | Português | English | Ação |
 |---|---|---|
@@ -76,12 +80,19 @@ em R024. As outras saídas continuam bloqueadas ou ainda não implementadas.
 | `PEGUE COBERTOR` | `TAKE BLANKET` | Pegar o cobertor em R064. |
 | `DE COMIDA PRESIDIARIO` | `GIVE FOOD PRISONER` | Trocar comida por dinheiro em R064. |
 | `PEGUE SERRA` | `TAKE SAW` | Pegar a serra em R024. |
+| `DE DINHEIRO GUARDA` | `GIVE MONEY OFFICER` | Subornar o guarda em R092 e liberar a passagem sul. |
+| `PEGUE LANTERNA` | `TAKE FLASHLIGHT` | Pegar a lanterna em R104. |
+| `COLOQUE SERRA TOMADA` | `PUT SAW OUTLET` | Preparar a serra na tomada em R035. |
+| `LIGUE SERRA` | `TURN ON SAW` | Ligar a serra conectada em R035. |
+| `CORTE PORTA SERRA` | `CUT DOOR SAW` | Cortar a porta norte em R035. |
+| `SOLTE SERRA` | `LEAVE SAW` | Deixar a serra em R035 após cortar a porta. |
 
 Também é possível pegar, soltar e examinar `TIRAS`/`STRIPES` e
 `CORDA`/`ROPE`, `COMIDA`/`FOOD` e `CHAVE`/`KEYS`. Objetos deixados
 permanecem na sala em que foram soltos. Em inglês, as direções são **N, S, E, W** ou
 `NORTH`, `SOUTH`, `EAST`, `WEST`. Os demais comandos e quebra-cabeças
 ainda não estão disponíveis. O segundo portão em R066 também exige a chave.
+Em R092, a saída leste continua indisponível: ela leva à cadeira elétrica.
 
 Como na listagem BASIC, amarrar a corda às grades confirma a ação sem
 retirá-la do inventário nem ser obrigatório para jogá-la.
@@ -107,8 +118,8 @@ destino fatal, não uma sala normalmente alcançável.
 
 Para consultar condições e saídas por sala, veja o [mapa de salas](https://github.com/wilsonpilon/alcatraz/blob/main/MAPA.md). A
 [solução de referência](https://github.com/wilsonpilon/alcatraz/blob/main/RESOLVE.md) revela o percurso: foi validado na
-listagem BASIC em inglês; o primeiro setor até R024 também foi testado no
-remake. O restante ainda não foi validado nele. A [referência do original](REFERENCIA_ORIGINAL.md)
+listagem BASIC em inglês; os setores O1–O3 até R035 foram testados no
+remake em português e inglês. O restante ainda não foi validado nele. A [referência do original](REFERENCIA_ORIGINAL.md)
 detalha os comandos, objetos e regras pesquisados.
 O mapa e a solução são temporários e não acompanham o ZIP de release.
 

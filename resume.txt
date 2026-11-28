@@ -98,10 +98,17 @@ FEITO NA FUNDACAO
   Teste openMSX percorreu R063, R049, R050, R051, R052, R066, R065, R064,
   R065, R066, R052, R038 e R024 em portugues e ingles; demais rotas seguem
   bloqueadas.
+- Versao 5.9 / O3 concluido: guarda subornavel em R092 consome o dinheiro e
+  libera a passagem sul; cadeira eletrica em R093 continua bloqueada.
+  Lanterna disponivel em R104. Em R035, serra conectada e ligada corta a
+  porta norte; R021 e acessivel e permite retornar a R035.
+- Testes openMSX percorrem todo o caminho O3 em portugues e ingles, incluindo
+  saida de R092 bloqueada antes do suborno, retirada da lanterna, estados da
+  serra, corte da porta e ida/volta por R021.
 
 LIMITACOES
-- O jogo implementa o caminho O2 ate R024; a fuga completa, salvamento e
-  musica continuam pendentes.
+- O jogo implementa os setores O1-O3 ate a porta cortada em R035; a fuga
+  restante, salvamento e musica continuam pendentes.
 - Sem teste em hardware real; deteccao FM limitada a ROM MSX-MUSIC.
 - Referencias em docs foram incluidas temporariamente, com autorizacao
   informada pelo usuario; licencas serao normalizadas conforme necessario.
@@ -115,7 +122,7 @@ O1: Base das 140 posicoes e passagens direcionais; manter jogaveis somente
     R079, R078 e R077 e bloquear salas ainda nao implementadas. CONCLUIDO.
 O2: Primeiro setor: R077, R066, R064, presidiario e caminho da serra R024.
     CONCLUIDO.
-O3: Segundo setor: R092, R104, serra e porta R035.
+O3: Segundo setor: R092, R104, serra e porta R035. CONCLUIDO.
 O4: Demais quebras-cabecas do RESOLVE.md ate o poco e a vitoria.
 O5: Desvios, armadilhas, alternativas, melhorias visuais e verificacao geral.
 Cada marco pode ser dividido em blocos de preferencia de 30 a 90 minutos,
@@ -199,3 +206,7 @@ vitoria no BASIC ingles em openMSX. Falta implementar o motor e interface.
 uma tela de bandeiras apos Disprosoft. Implementada a selecao e traduzidas
 as telas existentes. As mensagens de verificacao anteriores a escolha
 continuam em portugues; motor e parser bilingue ainda precisam ser feitos.
+2026-11-28 — Usuario pediu iniciar O3. Implementados o suborno do guarda
+em R092, a lanterna em R104 e a serra/tomada/porta em R035. R021 e acessivel
+alem da porta; R093 permanece inacessivel. Testes O3 passaram no openMSX em
+portugues e ingles; O4 e o proximo marco.

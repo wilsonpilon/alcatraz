@@ -59,7 +59,8 @@ promete compatibilidade com MSX1 ou MSX2. A RAM é total, não RAM livre
 garantida; a alocação real deverá ser verificada quando houver recursos.
 O diagnóstico atual não garante descobrir FM sem ROM de
 identificação. Dispositivos incompatíveis recebem indicação e não iniciam
-o jogo. O trajeto O2 de R077 a R024 está implementado; as demais posições
+o jogo. O trajeto O3 até a porta cortada em R035 está implementado, incluindo
+o acesso de ida e volta à sala R021 logo além dela; as demais posições
 continuam bloqueadas.
 
 ## Segmentação proposta
@@ -91,7 +92,9 @@ O usuário aprovou a construção gradual do mapa, identificada pelos marcos:
 - **O2 — Primeiro setor:** desde R077, chegar a R066 e R064, implementar
   o presidiário e o caminho até a serra em R024. **Concluído em 2026-11-28.**
 - **O3 — Segundo setor:** implementar o caminho por R092 e R104, a serra e
-  a porta em R035.
+  a porta em R035. **Concluído:** guarda subornável em R092, lanterna em
+  R104, serra alimentada na tomada e porta norte cortável em R035. R093, a
+  cadeira elétrica, permanece inacessível.
 - **O4 — Resto da fuga:** seguir [RESOLVE.md](https://github.com/wilsonpilon/alcatraz/blob/main/RESOLVE.md) em blocos de
   quebra-cabeças até o poço e a vitória.
 - **O5 — Exploração completa:** acrescentar desvios, armadilhas, alternativas
@@ -209,7 +212,7 @@ na inferior, mensagens e comando. O usuário enviará o mapa completo.
   Preservar essas dependências exige estudar as ações e os pontos de
   passagem antes de agrupar posições em salas.
 - A pesquisa posterior confrontou os mapas recebidos com o BASIC e é
-  registrada abaixo; o remake ainda não implementa essas salas.
+  registrada abaixo; a implementação dos setores segue os marcos O1–O5.
 
 ### Mapa e levantamento do BASIC
 
@@ -250,3 +253,11 @@ restante do mapa continua bloqueado. Teste automatizado no openMSX percorre
 R077 → R063 → R049 → R050 → R051 → R052 → R066 → R065 → R064 → R065 →
 R066 → R052 → R038 → R024 nos dois idiomas, incluindo a trava e a troca.
 O2 concluído.
+
+O usuário solicitou seguir para O3. Implementados os corredores entre R024,
+R092, R104 e R035; em R092, o dinheiro suborna o guarda e libera a saída
+sul, enquanto a passagem para a cadeira elétrica em R093 permanece fechada.
+Em R104, a lanterna pode ser obtida. Em R035, a serra conectada à tomada e
+ligada corta a porta norte; R021 permite conferir a passagem e voltar.
+Testes openMSX percorreram e validaram as ações em português e inglês.
+O3 concluído; O4 é o próximo marco.

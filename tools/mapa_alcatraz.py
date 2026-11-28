@@ -396,11 +396,11 @@ def render_route(rooms, objects):
         "com as alterações e condições relevantes indicadas abaixo. "
         "Uma reprodução automatizada no openMSX alcançou a vitória no BASIC "
         "original em inglês (`docs/alcatraz.bas`), usando a tradução dos "
-        "comandos; isso não testa todas as ações. O trajeto O2 até R024 "
+        "comandos; isso não testa todas as ações. O trajeto O3 até R035 "
         "também foi testado no remake em português e inglês.",
         "",
         "**Spoilers — referência temporária de desenvolvimento.** "
-        "No remake, as salas e ações do percurso até R024 estão implementadas. "
+        "No remake, as salas e ações do percurso até R035 estão implementadas. "
         "O restante do percurso descreve o original e ainda precisa ser "
         "implementado e validado no remake.",
         "",
@@ -449,6 +449,8 @@ def render_route(rooms, objects):
         out.append("Deslocamento: " + (" → ".join(route) if route else "já está na sala") + ".")
         out.append("")
         out.extend(f"- `{command}`" for command in commands)
+        if target == "R035":
+            out.append("- A porta aberta permite seguir N até R021; S retorna a R035.")
         out.append("")
 
     def move_object(name, source, target):

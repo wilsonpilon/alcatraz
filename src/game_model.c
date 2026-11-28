@@ -24,13 +24,18 @@ void GameModel_Init(GameState* state)
 	state->room = ROOM_CELL;
 	state->items[ITEM_SHEET] = ROOM_CELL;
 	state->items[ITEM_BLANKET] = ROOM_PRISONER;
-	state->items[ITEM_MONEY] = 140;
+	state->items[ITEM_MONEY] = ROOM_MONEY;
 	state->items[ITEM_SAW] = ROOM_SAW;
+	state->items[ITEM_LANTERN] = ROOM_LANTERN;
 	state->guard_gone = FALSE;
 	state->rope_cast = FALSE;
 	state->gate_open = FALSE;
 	state->prisoner_gate_open = FALSE;
 	state->prisoner_helped = FALSE;
+	state->money_guard_paid = FALSE;
+	state->saw_connected = FALSE;
+	state->saw_powered = FALSE;
+	state->door_open = FALSE;
 }
 
 static bool visible(const GameState* state, GameItem item)
@@ -49,14 +54,26 @@ static GameResult move(GameState* state, GameDirection direction)
 	if (state->room == ROOM_PRISONER_GATE && direction == GAME_WEST &&
 		!state->prisoner_gate_open)
 		return RESULT_BARS_CLOSED;
+	if (state->room == ROOM_MONEY_GUARD && direction == GAME_SOUTH &&
+		passage == '3' && !state->money_guard_paid)
+		return RESULT_GUARD_BLOCKS;
 	if (!GameMap_RoomReady(destination))
 		return RESULT_UNBUILT;
-	if (passage != '0' && !(state->room == ROOM_GUARD &&
+	if (state->room == ROOM_DOOR && direction == GAME_NORTH &&
+		passage == '5' && !state->door_open)
+		return RESULT_DOOR_CLOSED;
+	if (passage != '0' && !(state->room == ROOM_MONEY_GUARD &&
+		direction == GAME_SOUTH && passage == '3' && state->money_guard_paid) &&
+		!(state->room == ROOM_DOOR && direction == GAME_NORTH &&
+		passage == '5' && state->door_open) &&
+		!(state->room == ROOM_GUARD &&
 		direction == GAME_WEST && passage == '2' && state->gate_open) &&
 		!(state->room == ROOM_PRISONER_GATE && direction == GAME_WEST &&
 		passage == '2' && state->prisoner_gate_open))
 		return RESULT_UNBUILT;
 	state->room = destination;
+	state->saw_connected = FALSE;
+	state->saw_powered = FALSE;
 	return RESULT_MOVED;
 }
 
@@ -116,6 +133,59 @@ GameResult GameModel_Command(GameState* state, Language language, const c8* inpu
 
 	if (target)
 	{
+		if (equals(command, "DE", "GIVE", language) &&
+			equals(object, "DINHEIRO", "MONEY", language) &&
+			(equals(target, "GUARDA", "OFFICER", language) ||
+			(language == LANGUAGE_ENGLISH && matches(target, "GUARD"))))
+		{
+			if (state->room != ROOM_MONEY_GUARD)
+				return RESULT_NO_GUARD;
+			if (state->money_guard_paid)
+				return RESULT_GUARD_ALREADY;
+			if (state->items[ITEM_MONEY] != ITEM_CARRIED)
+				return RESULT_NOT_CARRIED;
+			state->items[ITEM_MONEY] = ROOM_MONEY;
+			state->money_guard_paid = TRUE;
+			return RESULT_GUARD_PAID;
+		}
+		if (equals(command, "COLOQUE", "PUT", language) &&
+			equals(object, "SERRA", "SAW", language) &&
+			equals(target, "TOMADA", "OUTLET", language))
+		{
+			if (state->room != ROOM_DOOR)
+				return RESULT_NO_OUTLET;
+			if (state->items[ITEM_SAW] != ITEM_CARRIED)
+				return RESULT_NOT_CARRIED;
+			state->saw_connected = TRUE;
+			return RESULT_SAW_CONNECTED;
+		}
+		if (equals(command, "CORTE", "CUT", language) &&
+			equals(object, "PORTA", "DOOR", language) &&
+			equals(target, "SERRA", "SAW", language))
+		{
+			if (state->room != ROOM_DOOR)
+				return RESULT_NOTHING;
+			if (state->door_open)
+				return RESULT_DOOR_ALREADY;
+			if (state->items[ITEM_SAW] != ITEM_CARRIED)
+				return RESULT_NOT_CARRIED;
+			if (!state->saw_powered)
+				return RESULT_SAW_NOT_POWERED;
+			state->door_open = TRUE;
+			return RESULT_DOOR_CUT;
+		}
+		if (language == LANGUAGE_ENGLISH && matches(command, "TURN") &&
+			matches(object, "ON") && matches(target, "SAW"))
+		{
+			if (state->room != ROOM_DOOR)
+				return RESULT_NO_OUTLET;
+			if (!visible(state, ITEM_SAW))
+				return RESULT_NOT_VISIBLE;
+			if (!state->saw_connected)
+				return RESULT_SAW_NOT_CONNECTED;
+			state->saw_powered = TRUE;
+			return RESULT_SAW_POWERED;
+		}
 		if (equals(command, "DE", "GIVE", language) &&
 			equals(object, "COMIDA", "FOOD", language) &&
 			(equals(target, "PRESIDIARIO", "PRISIONER", language) ||
@@ -202,6 +272,8 @@ GameResult GameModel_Command(GameState* state, Language language, const c8* inpu
 		item = ITEM_MONEY;
 	else if (equals(object, "SERRA", "SAW", language))
 		item = ITEM_SAW;
+	else if (equals(object, "LANTERNA", "FLASHLIGHT", language))
+		item = ITEM_LANTERN;
 	else
 		return RESULT_UNKNOWN;
 
@@ -214,6 +286,15 @@ GameResult GameModel_Command(GameState* state, Language language, const c8* inpu
 	}
 	if (!visible(state, item))
 		return RESULT_NOT_VISIBLE;
+	if (item == ITEM_SAW && equals(command, "LIGUE", "TURN", language))
+	{
+		if (state->room != ROOM_DOOR)
+			return RESULT_NO_OUTLET;
+		if (!state->saw_connected)
+			return RESULT_SAW_NOT_CONNECTED;
+		state->saw_powered = TRUE;
+		return RESULT_SAW_POWERED;
+	}
 	if (equals(command, "PEGUE", "TAKE", language))
 	{
 		if (state->items[item] == ITEM_CARRIED)

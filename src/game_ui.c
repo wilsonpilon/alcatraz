@@ -42,7 +42,8 @@ static const c8* item_name(u8 item, Language language)
 	case ITEM_KEY: return en ? "KEYS" : "CHAVE";
 	case ITEM_BLANKET: return en ? "BLANKET" : "COBERTOR";
 	case ITEM_MONEY: return en ? "MONEY" : "DINHEIRO";
-	default: return en ? "SAW" : "SERRA";
+	case ITEM_SAW: return en ? "SAW" : "SERRA";
+	default: return en ? "FLASHLIGHT" : "LANTERNA";
 	}
 }
 
@@ -147,7 +148,22 @@ void GameUI_Scene(const GameState* state, Language language)
 				line(x + 10, 33, x + 19, 79, STEEL);
 			}
 		}
-		if (state->room == ROOM_GUARD && !state->guard_gone)
+		if (state->room == ROOM_DOOR)
+		{
+			fill(54, 39, 92, 80, state->door_open ? INK : BRICK);
+			Draw_Box(54, 39, 92, 80, STEEL, VDP_OP_IMP);
+			if (!state->door_open)
+			{
+				line(58, 42, 88, 42, BRICK_LIGHT);
+				fill(83, 58, 87, 62, GOLD);
+			}
+			fill(110, 53, 123, 69, STEEL);
+			fill(113, 56, 120, 66, INK);
+			fill(115, 58, 116, 61, WHITE);
+			fill(117, 62, 118, 65, WHITE);
+		}
+		if ((state->room == ROOM_GUARD && !state->guard_gone) ||
+			(state->room == ROOM_MONEY_GUARD && !state->money_guard_paid))
 		{
 			fill(108, 38, 118, 47, GOLD);
 			fill(105, 34, 121, 37, INK);
@@ -211,6 +227,12 @@ void GameUI_Scene(const GameState* state, Language language)
 			line(x, 94, x + 3, 98, STEEL);
 		fill(109, 91, 115, 97, GOLD);
 	}
+	if (state->items[ITEM_LANTERN] == state->room)
+	{
+		fill(80, 88, 94, 95, GOLD);
+		fill(92, 89, 98, 94, STEEL);
+		fill(83, 90, 90, 93, WHITE);
+	}
 	VDP_CommandWait();
 }
 
@@ -253,6 +275,11 @@ void GameUI_Inventory(const GameState* state, Language language)
 				line(x, y + 5, x + 2, y + 7, STEEL);
 			fill(173, y + 3, 176, y + 7, GOLD);
 		}
+		else if (i == ITEM_LANTERN)
+		{
+			fill(166, y + 1, 173, y + 6, GOLD);
+			fill(172, y + 2, 176, y + 5, STEEL);
+		}
 		else
 		{
 			fill(166, y, 175, y + 6, SHEET);
@@ -284,6 +311,15 @@ static void description(const GameState* state, Language language)
 		word = en ? "YOU ARE IN THE INMATE'S CELL." : "VOCE ESTA NA CELA DO PRESO.";
 	else if (state->room == ROOM_SAW)
 		word = en ? "YOU ARE BY THE SAW." : "VOCE ESTA JUNTO A SERRA.";
+	else if (state->room == ROOM_MONEY_GUARD)
+		word = state->money_guard_paid ?
+			(en ? "THE SOUTH PASSAGE IS OPEN." : "A PASSAGEM SUL ESTA ABERTA.") :
+			(en ? "A GUARD BLOCKS THE SOUTH PASSAGE." :
+				"UM GUARDA BLOQUEIA A PASSAGEM SUL.");
+	else if (state->room == ROOM_DOOR)
+		word = state->door_open ?
+			(en ? "THE DOOR IS CUT OPEN." : "A PORTA FOI CORTADA.") :
+			(en ? "YOU ARE BY A LOCKED DOOR." : "VOCE ESTA JUNTO A UMA PORTA TRANCADA.");
 	else
 	{
 		objects[0] = 'R';
@@ -299,7 +335,7 @@ static void description(const GameState* state, Language language)
 		text(8, 119, word, WHITE, INK);
 	word = en ? "HERE: " : "AQUI: ";
 	while (*word) objects[len++] = *word++;
-	for (i = 0; i < ITEM_COUNT + 3; ++i)
+	for (i = 0; i < ITEM_COUNT + 5; ++i)
 	{
 		if (i == 0)
 		{
@@ -308,7 +344,8 @@ static void description(const GameState* state, Language language)
 		}
 		else if (i == 1)
 		{
-			if (state->room != ROOM_GUARD || state->guard_gone) continue;
+			if ((state->room != ROOM_GUARD || state->guard_gone) &&
+				(state->room != ROOM_MONEY_GUARD || state->money_guard_paid)) continue;
 			word = en ? "OFFICER" : "GUARDA";
 		}
 		else if (i == 2)
@@ -316,10 +353,20 @@ static void description(const GameState* state, Language language)
 			if (state->room != ROOM_PRISONER) continue;
 			word = en ? "PRISONER" : "PRESIDIARIO";
 		}
+		else if (i == 3)
+		{
+			if (state->room != ROOM_DOOR) continue;
+			word = en ? "DOOR" : "PORTA";
+		}
+		else if (i == 4)
+		{
+			if (state->room != ROOM_DOOR) continue;
+			word = en ? "OUTLET" : "TOMADA";
+		}
 		else
 		{
-			if (state->items[i - 3] != state->room) continue;
-			word = item_name(i - 3, language);
+			if (state->items[i - 5] != state->room) continue;
+			word = item_name(i - 5, language);
 		}
 		if (any && len < sizeof(objects) - 2) { objects[len++] = ','; objects[len++] = ' '; }
 		while (*word && len < sizeof(objects) - 1) objects[len++] = *word++;
@@ -356,6 +403,22 @@ static void description(const GameState* state, Language language)
 		text(8, 141, en ? "SOUTH: CORRIDOR." : "SUL: CORREDOR.", WHITE, INK);
 		text(8, 152, en ? "THE SAW IS HERE." : "A SERRA ESTA AQUI.", WHITE, INK);
 	}
+	else if (state->room == ROOM_MONEY_GUARD)
+	{
+		text(8, 141, en ? "WEST: HALL. SOUTH: GUARD." : "OESTE: CORREDOR. SUL: GUARDA.", WHITE, INK);
+		text(8, 152, state->money_guard_paid ?
+			(en ? "THE SOUTH PASSAGE IS OPEN." : "A PASSAGEM SUL ESTA ABERTA.") :
+			(en ? "PAY THE GUARD TO PASS." : "PAGUE O GUARDA PARA PASSAR."), WHITE, INK);
+	}
+	else if (state->room == ROOM_DOOR)
+	{
+		text(8, 141, state->door_open ?
+			(en ? "NORTH: OPEN PASSAGE." : "NORTE: PASSAGEM ABERTA.") :
+			(en ? "NORTH: LOCKED DOOR." : "NORTE: PORTA TRANCADA."), WHITE, INK);
+		text(8, 152, state->saw_connected ?
+			(en ? "THE SAW IS AT THE OUTLET." : "A SERRA ESTA NA TOMADA.") :
+			(en ? "AN OUTLET IS BESIDE THE DOOR." : "HA UMA TOMADA AO LADO."), WHITE, INK);
+	}
 	else if (state->room == ROOM_PRISONER_GATE)
 	{
 		text(8, 141, en ? "NORTH: HALL. WEST: BARS." : "NORTE: CORREDOR. OESTE: GRADES.", WHITE, INK);
@@ -386,6 +449,9 @@ void GameUI_Result(const GameState* state, Language language, GameResult result)
 	case RESULT_WALL: message = en ? "A WALL BLOCKS THE WAY." : "UMA PAREDE BLOQUEIA A PASSAGEM."; break;
 	case RESULT_UNBUILT: message = en ? "THIS ROOM IS NOT READY YET." : "ESSA SALA AINDA NAO ESTA PRONTA."; break;
 	case RESULT_BARS_CLOSED: message = en ? "THE BARS BLOCK YOUR WAY." : "AS GRADES IMPEDEM A PASSAGEM."; break;
+	case RESULT_GUARD_BLOCKS: message = en ? "THE GUARD BLOCKS YOUR WAY." : "O GUARDA IMPEDE A PASSAGEM."; break;
+	case RESULT_GUARD_PAID: message = en ? "THE GUARD LET YOU PASS." : "O GUARDA DEIXOU VOCE PASSAR."; break;
+	case RESULT_GUARD_ALREADY: message = en ? "YOU ALREADY PAID THE GUARD." : "VOCE JA PAGOU O GUARDA."; break;
 	case RESULT_TAKEN: message = en ? "TAKEN." : "PEGOU."; break;
 	case RESULT_DROPPED: message = en ? "LEFT HERE." : "DEIXOU AQUI."; break;
 	case RESULT_ALREADY_CARRIED: message = en ? "YOU ALREADY HAVE IT." : "VOCE JA ESTA CARREGANDO."; break;
@@ -414,6 +480,14 @@ void GameUI_Result(const GameState* state, Language language, GameResult result)
 		text(8, 130, en ? "AND GAVE YOU MONEY." : "E DEU DINHEIRO A VOCE.", WHITE, INK);
 		return;
 	case RESULT_PRISONER_ALREADY: message = en ? "THE INMATE ALREADY HELPED YOU." : "O PRESIDIARIO JA AJUDOU VOCE."; break;
+	case RESULT_NO_OUTLET: message = en ? "THERE IS NO OUTLET HERE." : "NAO HA TOMADA AQUI."; break;
+	case RESULT_SAW_CONNECTED: message = en ? "THE SAW IS CONNECTED." : "A SERRA ESTA NA TOMADA."; break;
+	case RESULT_SAW_NOT_CONNECTED: message = en ? "CONNECT THE SAW FIRST." : "COLOQUE A SERRA NA TOMADA."; break;
+	case RESULT_SAW_POWERED: message = en ? "THE SAW IS ON." : "A SERRA ESTA LIGADA."; break;
+	case RESULT_SAW_NOT_POWERED: message = en ? "TURN ON THE SAW FIRST." : "LIGUE A SERRA PRIMEIRO."; break;
+	case RESULT_DOOR_CLOSED: message = en ? "THE DOOR IS LOCKED." : "A PORTA ESTA TRANCADA."; break;
+	case RESULT_DOOR_CUT: message = en ? "THE DOOR FELL APART." : "A PORTA CAIU EM PEDACOS."; break;
+	case RESULT_DOOR_ALREADY: message = en ? "THE DOOR IS ALREADY OPEN." : "A PORTA JA ESTA ABERTA."; break;
 	case RESULT_INPUT_FULL: message = en ? "LIMIT: 30 LETTERS OR SPACES." : "LIMITE: 30 LETRAS OU ESPACOS."; break;
 	default: message = en ? "COMMAND NOT AVAILABLE YET." : "COMANDO AINDA NAO DISPONIVEL."; break;
 	}

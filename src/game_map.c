@@ -23,7 +23,10 @@ u8 GameMap_Destination(u8 room, GameDirection direction)
 bool GameMap_RoomReady(u8 room)
 {
 	return room == ROOM_SAW || room == ROOM_PASSAGE ||
+		room == ROOM_DOOR_APPROACH || room == ROOM_DOOR ||
 		(room >= ROOM_ROUTE_049 && room <= ROOM_ROUTE_052) ||
 		(room >= ROOM_ROUTE_063 && room <= ROOM_PRISONER_GATE) ||
+		room == ROOM_GUARD_ROUTE || room == ROOM_MONEY_GUARD ||
+		(room >= ROOM_LANTERN && room <= ROOM_LANTERN_ROUTE) ||
 		room == ROOM_CORRIDOR || room == ROOM_GUARD || room == ROOM_CELL;
 }

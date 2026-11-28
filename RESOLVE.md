@@ -1,8 +1,8 @@
 # Alcatraz — solução de referência
 
-Percurso proposto a partir do roteiro fornecido (Luiz Fernando Fiacadori), do roteiro de Alex Dijkstra e da listagem portuguesa. As direções foram calculadas sobre os códigos de [MAPA.md](MAPA.md), com as alterações e condições relevantes indicadas abaixo. Uma reprodução automatizada no openMSX alcançou a vitória no BASIC original em inglês (`docs/alcatraz.bas`), usando a tradução dos comandos; isso não testa todas as ações. O trajeto O2 até R024 também foi testado no remake em português e inglês.
+Percurso proposto a partir do roteiro fornecido (Luiz Fernando Fiacadori), do roteiro de Alex Dijkstra e da listagem portuguesa. As direções foram calculadas sobre os códigos de [MAPA.md](MAPA.md), com as alterações e condições relevantes indicadas abaixo. Uma reprodução automatizada no openMSX alcançou a vitória no BASIC original em inglês (`docs/alcatraz.bas`), usando a tradução dos comandos; isso não testa todas as ações. O trajeto O3 até R035 também foi testado no remake em português e inglês.
 
-**Spoilers — referência temporária de desenvolvimento.** No remake, as salas e ações do percurso até R024 estão implementadas. O restante do percurso descreve o original e ainda precisa ser implementado e validado no remake.
+**Spoilers — referência temporária de desenvolvimento.** No remake, as salas e ações do percurso até R035 estão implementadas. O restante do percurso descreve o original e ainda precisa ser implementado e validado no remake.
 
 Cada direção leva a uma sala; não pule as posições intermediárias. Para repetir o teste: `python tests/run_original_route.py --openmsx caminho\openmsx.exe`.
 
@@ -65,6 +65,7 @@ Deslocamento: L → L → N → O → N → N → N → N.
 - `LIGUE SERRA`
 - `CORTE PORTA SERRA`
 - `SOLTE SERRA`
+- A porta aberta permite seguir N até R021; S retorna a R035.
 
 ## 9. R023
 

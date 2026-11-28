@@ -78,7 +78,10 @@ class MapaAlcatrazTest(unittest.TestCase):
     def test_game_map_matches_all_original_exits(self):
         with tempfile.TemporaryDirectory(prefix="alcatraz-map-") as directory:
             work = Path(directory)
-            ready_rooms = (24, 38, 49, 50, 51, 52, 63, 64, 65, 66, 77, 78, 79)
+            ready_rooms = (
+                21, 24, 35, 38, 49, 50, 51, 52, 63, 64, 65, 66,
+                77, 78, 79, 91, 92, 104, 105, 106,
+            )
             (work / "msxgl.h").write_text(
                 "typedef unsigned char u8;\ntypedef char c8;\ntypedef unsigned char bool;\n",
                 encoding="ascii",
