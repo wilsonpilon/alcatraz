@@ -23,9 +23,14 @@ void GameModel_Init(GameState* state)
 		state->items[i] = ITEM_ABSENT;
 	state->room = ROOM_CELL;
 	state->items[ITEM_SHEET] = ROOM_CELL;
+	state->items[ITEM_BLANKET] = ROOM_PRISONER;
+	state->items[ITEM_MONEY] = 140;
+	state->items[ITEM_SAW] = ROOM_SAW;
 	state->guard_gone = FALSE;
 	state->rope_cast = FALSE;
 	state->gate_open = FALSE;
+	state->prisoner_gate_open = FALSE;
+	state->prisoner_helped = FALSE;
 }
 
 static bool visible(const GameState* state, GameItem item)
@@ -41,10 +46,15 @@ static GameResult move(GameState* state, GameDirection direction)
 		return RESULT_WALL;
 	if (state->room == ROOM_GUARD && direction == GAME_WEST && !state->gate_open)
 		return RESULT_BARS_CLOSED;
+	if (state->room == ROOM_PRISONER_GATE && direction == GAME_WEST &&
+		!state->prisoner_gate_open)
+		return RESULT_BARS_CLOSED;
 	if (!GameMap_RoomReady(destination))
 		return RESULT_UNBUILT;
 	if (passage != '0' && !(state->room == ROOM_GUARD &&
-		direction == GAME_WEST && passage == '2' && state->gate_open))
+		direction == GAME_WEST && passage == '2' && state->gate_open) &&
+		!(state->room == ROOM_PRISONER_GATE && direction == GAME_WEST &&
+		passage == '2' && state->prisoner_gate_open))
 		return RESULT_UNBUILT;
 	state->room = destination;
 	return RESULT_MOVED;
@@ -106,6 +116,22 @@ GameResult GameModel_Command(GameState* state, Language language, const c8* inpu
 
 	if (target)
 	{
+		if (equals(command, "DE", "GIVE", language) &&
+			equals(object, "COMIDA", "FOOD", language) &&
+			(equals(target, "PRESIDIARIO", "PRISIONER", language) ||
+			equals(target, "PRESIDIARIO", "PRISONER", language)))
+		{
+			if (state->room != ROOM_PRISONER)
+				return RESULT_NO_PRISONER;
+			if (state->prisoner_helped)
+				return RESULT_PRISONER_ALREADY;
+			if (state->items[ITEM_FOOD] != ITEM_CARRIED)
+				return RESULT_NOT_CARRIED;
+			state->items[ITEM_FOOD] = ITEM_ABSENT;
+			state->items[ITEM_MONEY] = ITEM_CARRIED;
+			state->prisoner_helped = TRUE;
+			return RESULT_PRISONER_TRADE;
+		}
 		if (equals(command, "PECA", "ASK", language) &&
 			equals(object, "COMIDA", "FOOD", language) &&
 			equals(target, "GUARDA", "OFFICER", language))
@@ -130,13 +156,22 @@ GameResult GameModel_Command(GameState* state, Language language, const c8* inpu
 			equals(object, "GRADES", "BARS", language) &&
 			equals(target, "CHAVE", "KEYS", language))
 		{
-			if (state->room != ROOM_GUARD)
+			if (state->room != ROOM_GUARD && state->room != ROOM_PRISONER_GATE)
 				return RESULT_NO_BARS;
 			if (!visible(state, ITEM_KEY))
 				return RESULT_NOT_VISIBLE;
-			if (state->gate_open)
-				return RESULT_GATE_ALREADY;
-			state->gate_open = TRUE;
+			if (state->room == ROOM_GUARD)
+			{
+				if (state->gate_open)
+					return RESULT_GATE_ALREADY;
+				state->gate_open = TRUE;
+			}
+			else
+			{
+				if (state->prisoner_gate_open)
+					return RESULT_GATE_ALREADY;
+				state->prisoner_gate_open = TRUE;
+			}
 			return RESULT_GATE_OPEN;
 		}
 		return RESULT_UNKNOWN;
@@ -161,6 +196,12 @@ GameResult GameModel_Command(GameState* state, Language language, const c8* inpu
 		item = ITEM_FOOD;
 	else if (equals(object, "CHAVE", "KEYS", language))
 		item = ITEM_KEY;
+	else if (equals(object, "COBERTOR", "BLANKET", language))
+		item = ITEM_BLANKET;
+	else if (equals(object, "DINHEIRO", "MONEY", language))
+		item = ITEM_MONEY;
+	else if (equals(object, "SERRA", "SAW", language))
+		item = ITEM_SAW;
 	else
 		return RESULT_UNKNOWN;
 

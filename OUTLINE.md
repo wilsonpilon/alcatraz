@@ -59,7 +59,8 @@ promete compatibilidade com MSX1 ou MSX2. A RAM é total, não RAM livre
 garantida; a alocação real deverá ser verificada quando houver recursos.
 O diagnóstico atual não garante descobrir FM sem ROM de
 identificação. Dispositivos incompatíveis recebem indicação e não iniciam
-o jogo; apenas as três primeiras posições estão implementadas.
+o jogo. O trajeto O2 de R077 a R024 está implementado; as demais posições
+continuam bloqueadas.
 
 ## Segmentação proposta
 
@@ -88,7 +89,7 @@ O usuário aprovou a construção gradual do mapa, identificada pelos marcos:
   560 saídas comparadas ao original e três salas testadas em dois idiomas.
   Os códigos futuros ainda não executam seus efeitos ou mudanças de estado.
 - **O2 — Primeiro setor:** desde R077, chegar a R066 e R064, implementar
-  o presidiário e o caminho até a serra em R024.
+  o presidiário e o caminho até a serra em R024. **Concluído em 2026-11-28.**
 - **O3 — Segundo setor:** implementar o caminho por R092 e R104, a serra e
   a porta em R035.
 - **O4 — Resto da fuga:** seguir [RESOLVE.md](https://github.com/wilsonpilon/alcatraz/blob/main/RESOLVE.md) em blocos de
@@ -236,4 +237,16 @@ Na conversa seguinte, o usuário pediu as duas línguas e uma escolha com
 bandeiras após a abertura Disprosoft. A seleção usa setas e Enter, com Esc
 para sair; diagnóstico, título, erros de imagem e tela provisória foram
 traduzidos. Mensagens anteriores à seleção continuam em português.
-O jogo e seu parser bilíngue permanecem pendentes.
+Naquele momento, o jogo e seu parser bilíngue permaneciam pendentes.
+
+### 2026-11-28
+
+O usuário iniciou O2. Implementado o primeiro setor desde R077 até R066 e
+R064, incluindo os corredores intermediários, as grades de R066, o
+presidiário e o trajeto até a serra em R024. A troca `DE COMIDA PRESIDIARIO`
+consome a comida e concede dinheiro; cobertor e serra podem ser pegos,
+deixados e recuperados. As salas deste trajeto identificam sua posição; o
+restante do mapa continua bloqueado. Teste automatizado no openMSX percorre
+R077 → R063 → R049 → R050 → R051 → R052 → R066 → R065 → R064 → R065 →
+R066 → R052 → R038 → R024 nos dois idiomas, incluindo a trava e a troca.
+O2 concluído.

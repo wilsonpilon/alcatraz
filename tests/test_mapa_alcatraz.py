@@ -78,6 +78,7 @@ class MapaAlcatrazTest(unittest.TestCase):
     def test_game_map_matches_all_original_exits(self):
         with tempfile.TemporaryDirectory(prefix="alcatraz-map-") as directory:
             work = Path(directory)
+            ready_rooms = (24, 38, 49, 50, 51, 52, 63, 64, 65, 66, 77, 78, 79)
             (work / "msxgl.h").write_text(
                 "typedef unsigned char u8;\ntypedef char c8;\ntypedef unsigned char bool;\n",
                 encoding="ascii",
@@ -108,7 +109,7 @@ class MapaAlcatrazTest(unittest.TestCase):
                 room = row_index * 14 + x + 1
                 for direction, (_, dx, dy) in enumerate(MAP.DIRECTIONS):
                     dest = 0 if cell[direction] == "1" else room + dy * 14 + dx
-                    expected.append(f"{cell[direction]} {dest} {int(room in (77, 78, 79))}")
+                    expected.append(f"{cell[direction]} {dest} {int(room in ready_rooms)}")
         self.assertEqual(actual, expected)
 
     def test_emulator_events_check_destinations_and_translate_commands(self):

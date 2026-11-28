@@ -103,10 +103,11 @@ proc next_step {} {
 		}
 		return
 	}
-	lassign [lindex $::steps $::step] command expected inventory
+	lassign [lindex $::steps $::step] command expected inventory expected_room
 	set ::expected $expected
 	set ::inventory $inventory
 	set ::command $command
+	set ::expected_room $expected_room
 	incr ::step
 	if {$command eq "<LEFT>"} {
 		set ::keys {LEFT}
@@ -132,16 +133,21 @@ proc next_step {} {
 proc verify_step {} {
 	set image [debug read_block VRAM 0 27136]
 	if {![text_matches $image 8 119 $::expected]} {
+		save_screen "failed-$::step" $image
 		fail "comando $::command: resposta esperada $::expected"
+	}
+	if {$::expected_room ne "" &&
+		![text_matches $image 8 2 "ALCATRAZ / $::expected_room"]} {
+		fail "comando $::command: sala esperada $::expected_room"
 	}
 	if {$::inventory eq "EMPTY"} {
 		set label [expr {$::case eq "pt" ? "VAZIO" : "EMPTY"}]
-		if {![text_matches $image 166 45 $label]} {fail "inventario deveria estar vazio"}
+		if {![text_matches $image 166 40 $label]} {fail "inventario deveria estar vazio"}
 	} elseif {$::inventory ne "-"} {
-		set y 44
+		set y 34
 		foreach item [split $::inventory "+"] {
 			if {![text_matches $image 182 $y $item]} {fail "inventario: esperado $item em $y"}
-			incr y 18
+			incr y 10
 		}
 	}
 	if {$::command eq "OLHE" && $::expected eq "VOCE ESTA EM SUA CELA." &&
@@ -175,6 +181,12 @@ proc verify_step {} {
 		[pixel $image 16 40] == 8} {
 		fail "as grades continuam fechadas na cena"
 	}
+	if {$::expected_room eq "R066" &&
+		$::command in {"O" "W"} &&
+		$::expected in {"AS GRADES IMPEDEM A PASSAGEM." "THE BARS BLOCK YOUR WAY."} &&
+		[pixel $image 16 40] != 8} {
+		fail "grades de R066 deveriam continuar fechadas"
+	}
 	if {$::command in {"SOLTE COMIDA" "LEAVE FOOD"} && [pixel $image 48 90] != 11} {
 		fail "comida deixada nao aparece na cena"
 	}
@@ -189,6 +201,15 @@ proc verify_step {} {
 		set ::corridor_saved 1
 		save_screen corridor $image
 	}
+	if {$::command in {"OLHE" "LOOK"} && $::expected_room eq "R064"} {
+		set expected_here [expr {$::case eq "pt" ? "AQUI: PRESIDIARIO" : "HERE: PRISONER"}]
+		if {$::inventory in {"CORDA+COMIDA" "ROPE+FOOD"}} {
+			append expected_here [expr {$::case eq "pt" ? ", COBERTOR" : ", BLANKET"}]
+		}
+		if {![text_matches $image 8 130 $expected_here]} {
+			fail "inmate or blanket missing from the room description"
+		}
+	}
 	next_step
 }
 
@@ -200,7 +221,7 @@ proc start_game {} {
 	set empty [expr {$::case eq "pt" ? "VAZIO" : "EMPTY"}]
 	set sheet_x [expr {$::case eq "pt" ? 68 : 62}]
 	if {![text_matches $image 8 2 $title] || ![text_matches $image 8 119 $room] ||
-		![text_matches $image $sheet_x 130 $sheet] || ![text_matches $image 166 45 $empty] ||
+		![text_matches $image $sheet_x 130 $sheet] || ![text_matches $image 166 40 $empty] ||
 		[pixel $image 6 18] != 2 || [pixel $image 6 100] != 6 ||
 		[pixel $image 65 65] != 12} {
 		fail "tela inicial da cela, objetos ou paleta"
@@ -212,6 +233,7 @@ proc start_game {} {
 		set ::step 0
 		set ::guard_saved 0
 		set ::corridor_saved 0
+		set ::expected_room ""
 		next_step
 	}
 }
@@ -260,7 +282,8 @@ if {$case eq "pt"} {
 		{{PEGUE CHAVE} {PEGOU.} CORDA+COMIDA+CHAVE}
 		{{ABRA GRADES CHAVE} {AS GRADES ABRIRAM!} CORDA+COMIDA+CHAVE}
 		{<LEFT> {VOCE ESTA NO CORREDOR.} CORDA+COMIDA+CHAVE}
-		{N {ESSA SALA AINDA NAO ESTA PRONTA.} CORDA+COMIDA+CHAVE}
+		{N {VOCE ESTA NA SALA} CORDA+COMIDA+CHAVE R063}
+		{S {VOCE ESTA NO CORREDOR.} CORDA+COMIDA+CHAVE}
 		{S {ESSA SALA AINDA NAO ESTA PRONTA.} CORDA+COMIDA+CHAVE}
 		{O {UMA PAREDE BLOQUEIA A PASSAGEM.} CORDA+COMIDA+CHAVE}
 		{{SOLTE COMIDA} {DEIXOU AQUI.} CORDA+CHAVE}
@@ -271,6 +294,35 @@ if {$case eq "pt"} {
 		{{PEGUE COMIDA} {PEGOU.} CORDA+COMIDA+CHAVE}
 		{<RIGHT> {VOCE ESTA JUNTO AS GRADES.} CORDA+COMIDA+CHAVE}
 		{L {VOCE ESTA EM SUA CELA.} CORDA+COMIDA+CHAVE}
+		{O {VOCE ESTA JUNTO AS GRADES.} CORDA+COMIDA+CHAVE}
+		{O {VOCE ESTA NO CORREDOR.} CORDA+COMIDA+CHAVE}
+		{N {VOCE ESTA NA SALA} CORDA+COMIDA+CHAVE R063}
+		{N {VOCE ESTA NA SALA} CORDA+COMIDA+CHAVE R049}
+		{L {VOCE ESTA NA SALA} CORDA+COMIDA+CHAVE R050}
+		{L {VOCE ESTA NA SALA} CORDA+COMIDA+CHAVE R051}
+		{L {VOCE ESTA NA SALA} CORDA+COMIDA+CHAVE R052}
+		{S {VOCE ESTA NA SALA} CORDA+COMIDA+CHAVE R066}
+		{O {AS GRADES IMPEDEM A PASSAGEM.} CORDA+COMIDA+CHAVE R066}
+		{{ABRA GRADES CHAVE} {AS GRADES ABRIRAM!} CORDA+COMIDA+CHAVE R066}
+		{{SOLTE CHAVE} {DEIXOU AQUI.} CORDA+COMIDA R066}
+		{O {VOCE ESTA NA SALA} CORDA+COMIDA R065}
+		{O {VOCE ESTA NA CELA DO PRESO.} CORDA+COMIDA R064}
+		{OLHE {VOCE ESTA NA CELA DO PRESO.} CORDA+COMIDA R064}
+		{{PEGUE COBERTOR} {PEGOU.} CORDA+COMIDA+COBERTOR R064}
+		{{SOLTE COBERTOR} {DEIXOU AQUI.} CORDA+COMIDA R064}
+		{OLHE {VOCE ESTA NA CELA DO PRESO.} CORDA+COMIDA R064}
+		{{PEGUE COBERTOR} {PEGOU.} CORDA+COMIDA+COBERTOR R064}
+		{{DE COMIDA PRESIDIARIO} {O PRESIDIARIO ACEITOU A COMIDA} CORDA+COBERTOR+DINHEIRO R064}
+		{OLHE {VOCE ESTA NA CELA DO PRESO.} CORDA+COBERTOR+DINHEIRO R064}
+		{{DE COMIDA PRESIDIARIO} {O PRESIDIARIO JA AJUDOU VOCE.} CORDA+COBERTOR+DINHEIRO R064}
+		{L {VOCE ESTA NA SALA} CORDA+COBERTOR+DINHEIRO R065}
+		{L {VOCE ESTA NA SALA} CORDA+COBERTOR+DINHEIRO R066}
+		{N {VOCE ESTA NA SALA} CORDA+COBERTOR+DINHEIRO R052}
+		{N {VOCE ESTA NA SALA} CORDA+COBERTOR+DINHEIRO R038}
+		{N {VOCE ESTA JUNTO A SERRA.} CORDA+COBERTOR+DINHEIRO R024}
+		{{PEGUE SERRA} {PEGOU.} CORDA+COBERTOR+DINHEIRO+SERRA R024}
+		{{SOLTE SERRA} {DEIXOU AQUI.} CORDA+COBERTOR+DINHEIRO R024}
+		{{PEGUE SERRA} {PEGOU.} CORDA+COBERTOR+DINHEIRO+SERRA R024}
 	}
 } else {
 	set steps {
@@ -316,7 +368,8 @@ if {$case eq "pt"} {
 		{{TAKE KEYS} {TAKEN.} ROPE+FOOD+KEYS}
 		{{OPEN BARS KEYS} {THE BARS ARE OPEN!} ROPE+FOOD+KEYS}
 		{<LEFT> {YOU ARE IN THE CORRIDOR.} ROPE+FOOD+KEYS}
-		{N {THIS ROOM IS NOT READY YET.} ROPE+FOOD+KEYS}
+		{N {YOU ARE IN ROOM} ROPE+FOOD+KEYS R063}
+		{S {YOU ARE IN THE CORRIDOR.} ROPE+FOOD+KEYS}
 		{S {THIS ROOM IS NOT READY YET.} ROPE+FOOD+KEYS}
 		{W {A WALL BLOCKS THE WAY.} ROPE+FOOD+KEYS}
 		{{LEAVE FOOD} {LEFT HERE.} ROPE+KEYS}
@@ -327,6 +380,35 @@ if {$case eq "pt"} {
 		{{TAKE FOOD} {TAKEN.} ROPE+FOOD+KEYS}
 		{<RIGHT> {YOU ARE BY THE BARS.} ROPE+FOOD+KEYS}
 		{E {YOU ARE IN YOUR CELL.} ROPE+FOOD+KEYS}
+		{W {YOU ARE BY THE BARS.} ROPE+FOOD+KEYS}
+		{W {YOU ARE IN THE CORRIDOR.} ROPE+FOOD+KEYS}
+		{N {YOU ARE IN ROOM} ROPE+FOOD+KEYS R063}
+		{N {YOU ARE IN ROOM} ROPE+FOOD+KEYS R049}
+		{E {YOU ARE IN ROOM} ROPE+FOOD+KEYS R050}
+		{E {YOU ARE IN ROOM} ROPE+FOOD+KEYS R051}
+		{E {YOU ARE IN ROOM} ROPE+FOOD+KEYS R052}
+		{S {YOU ARE IN ROOM} ROPE+FOOD+KEYS R066}
+		{W {THE BARS BLOCK YOUR WAY.} ROPE+FOOD+KEYS R066}
+		{{OPEN BARS KEYS} {THE BARS ARE OPEN!} ROPE+FOOD+KEYS R066}
+		{{LEAVE KEYS} {LEFT HERE.} ROPE+FOOD R066}
+		{W {YOU ARE IN ROOM} ROPE+FOOD R065}
+		{W {YOU ARE IN THE INMATE'S CELL.} ROPE+FOOD R064}
+		{LOOK {YOU ARE IN THE INMATE'S CELL.} ROPE+FOOD R064}
+		{{TAKE BLANKET} {TAKEN.} ROPE+FOOD+BLANKET R064}
+		{{LEAVE BLANKET} {LEFT HERE.} ROPE+FOOD R064}
+		{LOOK {YOU ARE IN THE INMATE'S CELL.} ROPE+FOOD R064}
+		{{TAKE BLANKET} {TAKEN.} ROPE+FOOD+BLANKET R064}
+		{{GIVE FOOD PRISONER} {THE INMATE TOOK THE FOOD} ROPE+BLANKET+MONEY R064}
+		{LOOK {YOU ARE IN THE INMATE'S CELL.} ROPE+BLANKET+MONEY R064}
+		{{GIVE FOOD PRISONER} {THE INMATE ALREADY HELPED YOU.} ROPE+BLANKET+MONEY R064}
+		{E {YOU ARE IN ROOM} ROPE+BLANKET+MONEY R065}
+		{E {YOU ARE IN ROOM} ROPE+BLANKET+MONEY R066}
+		{N {YOU ARE IN ROOM} ROPE+BLANKET+MONEY R052}
+		{N {YOU ARE IN ROOM} ROPE+BLANKET+MONEY R038}
+		{N {YOU ARE BY THE SAW.} ROPE+BLANKET+MONEY R024}
+		{{TAKE SAW} {TAKEN.} ROPE+BLANKET+MONEY+SAW R024}
+		{{LEAVE SAW} {LEFT HERE.} ROPE+BLANKET+MONEY R024}
+		{{TAKE SAW} {TAKEN.} ROPE+BLANKET+MONEY+SAW R024}
 	}
 }
 

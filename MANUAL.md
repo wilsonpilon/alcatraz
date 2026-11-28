@@ -1,8 +1,8 @@
 # Alcatraz: A Fuga Impossível — manual
 
-**Manual em construção.** O remake tem três posições jogáveis, um conjunto
-inicial de comandos e inventário. As demais salas, a fuga completa e a música
-ainda não foram implementadas.
+**Manual em construção.** O remake implementa o primeiro setor, de R077 até
+R024, com comandos e inventário bilíngues. As demais salas, a fuga completa
+e a música ainda não foram implementadas.
 
 ## A aventura
 
@@ -54,9 +54,10 @@ não há salvamento.
 
 Use **N, S, L, O** ou as setas para norte, sul, leste e oeste; também são
 aceitos os nomes completos. Da cela R079, oeste leva às grades e ao guarda
-em R078. A passagem oeste dali leva a R077 depois que as grades forem
-abertas. Em R077, norte e sul levam a salas que ainda não foram implementadas;
-o jogo informa isso sem mudar de posição.
+em R078. A passagem oeste dali leva a R077 depois que as grades forem abertas.
+A partir de R077, siga N, N, L, L, L, S até as grades de R066; abra-as com a
+chave e siga O, O até R064. De R064, siga L, L, N, N, N para chegar à serra
+em R024. As outras saídas continuam bloqueadas ou ainda não implementadas.
 
 | Português | English | Ação |
 |---|---|---|
@@ -72,12 +73,15 @@ o jogo informa isso sem mudar de posição.
 | `JOGUE CORDA` | `THROW ROPE` | Jogar a corda para fora das grades. |
 | `PUXE CORDA` | `PULL ROPE` | Puxar a corda. |
 | `ABRA GRADES CHAVE` | `OPEN BARS KEYS` | Abrir as grades com a chave disponível. |
+| `PEGUE COBERTOR` | `TAKE BLANKET` | Pegar o cobertor em R064. |
+| `DE COMIDA PRESIDIARIO` | `GIVE FOOD PRISONER` | Trocar comida por dinheiro em R064. |
+| `PEGUE SERRA` | `TAKE SAW` | Pegar a serra em R024. |
 
 Também é possível pegar, soltar e examinar `TIRAS`/`STRIPES` e
 `CORDA`/`ROPE`, `COMIDA`/`FOOD` e `CHAVE`/`KEYS`. Objetos deixados
 permanecem na sala em que foram soltos. Em inglês, as direções são **N, S, E, W** ou
 `NORTH`, `SOUTH`, `EAST`, `WEST`. Os demais comandos e quebra-cabeças
-ainda não estão disponíveis.
+ainda não estão disponíveis. O segundo portão em R066 também exige a chave.
 
 Como na listagem BASIC, amarrar a corda às grades confirma a ação sem
 retirá-la do inventário nem ser obrigatório para jogá-la.
@@ -91,8 +95,8 @@ conforme a tabela acima; os demais quebra-cabeças ainda estão incompletos.
 
 No BASIC original, objetos podem ser carregados e deixados em uma posição para
 serem encontrados depois; o limite original é de seis objetos carregados.
-No remake atual, objetos podem ser deixados e recuperados nas três posições;
-o inventário e as demais regras ainda estão incompletos.
+No remake atual, objetos podem ser deixados e recuperados nas posições
+implementadas; o inventário e as demais regras ainda estão incompletos.
 
 ## Mapa e dicas
 
@@ -103,7 +107,8 @@ destino fatal, não uma sala normalmente alcançável.
 
 Para consultar condições e saídas por sala, veja o [mapa de salas](https://github.com/wilsonpilon/alcatraz/blob/main/MAPA.md). A
 [solução de referência](https://github.com/wilsonpilon/alcatraz/blob/main/RESOLVE.md) revela o percurso: foi validado na
-listagem BASIC em inglês, não no remake. A [referência do original](REFERENCIA_ORIGINAL.md)
+listagem BASIC em inglês; o primeiro setor até R024 também foi testado no
+remake. O restante ainda não foi validado nele. A [referência do original](REFERENCIA_ORIGINAL.md)
 detalha os comandos, objetos e regras pesquisados.
 O mapa e a solução são temporários e não acompanham o ZIP de release.
 

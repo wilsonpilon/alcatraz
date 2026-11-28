@@ -396,10 +396,11 @@ def render_route(rooms, objects):
         "com as alterações e condições relevantes indicadas abaixo. "
         "Uma reprodução automatizada no openMSX alcançou a vitória no BASIC "
         "original em inglês (`docs/alcatraz.bas`), usando a tradução dos "
-        "comandos; isso não testa todas as ações nem o remake.",
+        "comandos; isso não testa todas as ações. O trajeto O2 até R024 "
+        "também foi testado no remake em português e inglês.",
         "",
         "**Spoilers — referência temporária de desenvolvimento.** "
-        "No remake atual, apenas R079, R078 e R077 estão implementadas. "
+        "No remake, as salas e ações do percurso até R024 estão implementadas. "
         "O restante do percurso descreve o original e ainda precisa ser "
         "implementado e validado no remake.",
         "",

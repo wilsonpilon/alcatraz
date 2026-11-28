@@ -10,12 +10,25 @@ typedef enum
 	ITEM_ROPE,
 	ITEM_FOOD,
 	ITEM_KEY,
+	ITEM_BLANKET,
+	ITEM_MONEY,
+	ITEM_SAW,
 	ITEM_COUNT
 } GameItem;
 
 enum
 {
 	ITEM_ABSENT,
+	ROOM_SAW = 24,
+	ROOM_PASSAGE = 38,
+	ROOM_ROUTE_049 = 49,
+	ROOM_ROUTE_050 = 50,
+	ROOM_ROUTE_051 = 51,
+	ROOM_ROUTE_052 = 52,
+	ROOM_ROUTE_063 = 63,
+	ROOM_PRISONER = 64,
+	ROOM_PRISONER_APPROACH = 65,
+	ROOM_PRISONER_GATE = 66,
 	ROOM_CORRIDOR = 77,
 	ROOM_GUARD = 78,
 	ROOM_CELL = 79,
@@ -29,6 +42,8 @@ typedef struct
 	bool guard_gone;
 	bool rope_cast;
 	bool gate_open;
+	bool prisoner_gate_open;
+	bool prisoner_helped;
 } GameState;
 
 typedef enum
@@ -59,6 +74,9 @@ typedef enum
 	RESULT_KEY_FOUND,
 	RESULT_GATE_OPEN,
 	RESULT_GATE_ALREADY,
+	RESULT_NO_PRISONER,
+	RESULT_PRISONER_TRADE,
+	RESULT_PRISONER_ALREADY,
 	RESULT_INPUT_FULL,
 	RESULT_UNKNOWN
 } GameResult;

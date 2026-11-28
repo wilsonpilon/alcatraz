@@ -1,5 +1,5 @@
 ALCATRAZ — REGISTRO VIVO
-Atualizado: 2026-11-27
+Atualizado: 2026-11-28
 
 CONVERSA E OBJETIVO
 Recriar o adventure MSX-BASIC de Wilson Fazzio Martins como salas
@@ -92,9 +92,16 @@ FEITO NA FUNDACAO
   estao prontas; codigos de outras condicoes ainda nao executam seus efeitos
   nem as alteracoes de passagem. Saidas comparadas com o original; percurso
   das tres salas testado em portugues e ingles, mais quatro casos de hardware.
+- O2 concluido: trajeto de R077 a R066 e R064, grades de R066, presidiario,
+  troca de comida por dinheiro, cobertor e caminho ate a serra em R024.
+  Corredores intermediarios identificados e liberados apenas no percurso.
+  Teste openMSX percorreu R063, R049, R050, R051, R052, R066, R065, R064,
+  R065, R066, R052, R038 e R024 em portugues e ingles; demais rotas seguem
+  bloqueadas.
 
 LIMITACOES
-- Somente tres posicoes existem; nao ha fuga completa, salvamento ou musica.
+- O jogo implementa o caminho O2 ate R024; a fuga completa, salvamento e
+  musica continuam pendentes.
 - Sem teste em hardware real; deteccao FM limitada a ROM MSX-MUSIC.
 - Referencias em docs foram incluidas temporariamente, com autorizacao
   informada pelo usuario; licencas serao normalizadas conforme necessario.
@@ -107,7 +114,7 @@ PLANO DO MAPA — O1 A O5
 O1: Base das 140 posicoes e passagens direcionais; manter jogaveis somente
     R079, R078 e R077 e bloquear salas ainda nao implementadas. CONCLUIDO.
 O2: Primeiro setor: R077, R066, R064, presidiario e caminho da serra R024.
-    PROXIMO.
+    CONCLUIDO.
 O3: Segundo setor: R092, R104, serra e porta R035.
 O4: Demais quebras-cabecas do RESOLVE.md ate o poco e a vitoria.
 O5: Desvios, armadilhas, alternativas, melhorias visuais e verificacao geral.
