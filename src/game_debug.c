@@ -61,7 +61,12 @@ void GameDebug_Autoplay(GameState* state, Language language)
 			break;
 		}
 		if (DOS_FRead(handle, record, sizeof(record)) != sizeof(record))
+		{
+			while (GameInput_Read() != GAME_INPUT_ESCAPE)
+				Halt();
+			wait_for_escape_release();
 			break;
+		}
 
 		command = (const c8*)record + 2 +
 			(language == LANGUAGE_ENGLISH ? DEBUG_TEXT_SIZE : 0);
