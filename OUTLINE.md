@@ -104,11 +104,12 @@ O usuário aprovou a construção gradual do mapa, identificada pelos marcos:
   inglês; R093 permanece inacessível e as cenas O4 ainda não têm teste
   automatizado no openMSX.
 - **O5 — Exploração completa:** acrescentar desvios, armadilhas, alternativas
-  e melhorias visuais; verificar a aventura completa. **Em andamento:** desvio
-  da pá/terra até o dinheiro em R140 implementado; armadilhas fatais e
-  reinício após morte implementados; testes de modelo/mapa e build 6.1
-  passaram. A interface ainda não foi validada no openMSX. Demais interações
-  laterais e revisão visual seguem pendentes.
+  e melhorias visuais; verificar a aventura completa. **Validado:** a rota
+  completa de RESOLVE.md roda na interface do openMSX via `DEBUG AUTO`, de
+  R001 até "VOCE ESCAPOU DE ALCATRAZ!" em R084, sem travar. Desvio da pá/terra
+  até o dinheiro em R140, armadilhas fatais e reinício após morte
+  implementados. **Pendentes (opcionais):** interações laterais extras, o
+  pátio pós-poço do original e revisão visual geral.
 
 Cada marco pode ser dividido em blocos menores, preferencialmente de 30 a
 90 minutos, sem garantia de duração. Ao terminar um bloco coerente, validar,
