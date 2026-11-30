@@ -69,6 +69,7 @@ static const c8* fatal_message(GameResult result, Language language)
 	case RESULT_ELECTROCUTED: return en ? "THE ELECTRIC CHAIR KILLED YOU." : "A CADEIRA ELETRICA TE MATOU.";
 	case RESULT_DARK_DEATH: return en ? "YOU FELL IN THE DARK." : "VOCE CAIU NA ESCURIDAO.";
 	case RESULT_FIRE_DEATH: return en ? "THE FIRE KILLED YOU." : "O FOGO MATOU VOCE.";
+	case RESULT_ASPHYXIA: return en ? "THE SMOKE CHOKED YOU." : "A FUMACA TE ASFIXIOU.";
 	case RESULT_ALARM_DEATH: return en ? "THE GUARDS CAUGHT YOU." : "OS GUARDAS PEGARAM VOCE.";
 	case RESULT_BEAM_DEATH: return en ? "THE BEAM TRIGGERED AN ALARM." : "O FEIXE DISPAROU O ALARME.";
 	case RESULT_DOGS_DEATH: return en ? "THE DOGS ATTACKED YOU." : "OS CAES ATACARAM VOCE.";
@@ -380,9 +381,51 @@ void GameUI_Scene(const GameState* state, Language language)
 	VDP_CommandWait();
 }
 
+// Icones 8x8: cor principal, cor de destaque, 8 linhas principais, 8 de destaque.
+static const u8 item_icons[ITEM_COUNT * 18] = {
+	SHEET, WHITE, 0x00,0x7E,0x7E,0x7E,0x7E,0x7E,0x7E,0x00, 0x00,0x00,0x00,0x7E,0x00,0x00,0x00,0x00,
+	SHEET, SHEET, 0x60,0x30,0x18,0x0C,0x60,0x30,0x18,0x0C, 0,0,0,0,0,0,0,0,
+	GOLD, BED, 0x3C,0x42,0x81,0x81,0x81,0x81,0x42,0x3C, 0x00,0x00,0x3C,0x42,0x42,0x3C,0x00,0x00,
+	BED, GOLD, 0x00,0x3C,0x7E,0xFF,0xFF,0xFF,0x7E,0x00, 0x00,0x00,0x24,0x00,0x24,0x00,0x00,0x00,
+	GOLD, GOLD, 0x3C,0x66,0x66,0x3C,0x18,0x1C,0x18,0x1C, 0,0,0,0,0,0,0,0,
+	BED, RED, 0x00,0x7E,0x7E,0x7E,0x7E,0x7E,0x7E,0x00, 0x00,0x00,0x7E,0x00,0x00,0x7E,0x00,0x00,
+	BLUE, WHITE, 0x00,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0x00, 0x00,0x00,0x3C,0x18,0x18,0x3C,0x00,0x00,
+	STEEL, GOLD, 0x00,0x00,0xF8,0xF8,0xA8,0x00,0x00,0x00, 0x00,0x07,0x07,0x07,0x07,0x00,0x00,0x00,
+	STEEL, GOLD, 0x00,0x7E,0x3C,0x3C,0x3C,0x3C,0x3C,0x3C, 0x7E,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
+	STEEL, GOLD, 0x00,0x7E,0x7E,0x7E,0x7E,0x7E,0x7E,0x7E, 0x18,0x00,0x7E,0x7E,0x00,0x00,0x00,0x00,
+	WHITE, RED, 0x3C,0x7E,0x7E,0x7E,0x7E,0x7E,0x7E,0x3C, 0x00,0x00,0x66,0x7E,0x3C,0x18,0x00,0x00,
+	BED, RED, 0x00,0x00,0xAA,0xAA,0xAA,0xAA,0xAA,0xAA, 0xAA,0xAA,0x00,0x00,0x00,0x00,0x00,0x00,
+	WHITE, STEEL, 0x00,0x7E,0x7E,0x7E,0x7E,0x7E,0x7E,0x00, 0x00,0x3C,0x00,0x5A,0x00,0x5A,0x00,0x00,
+	BLUE, WHITE, 0x18,0x18,0x3C,0x7E,0x7E,0x7E,0x3C,0x00, 0x00,0x00,0x00,0x40,0x40,0x00,0x00,0x00,
+	GOLD, WHITE, 0x3C,0x7E,0x7E,0x7E,0x7E,0x3C,0x18,0x18, 0x00,0x3C,0x3C,0x3C,0x00,0x00,0x00,0x00,
+	STEEL, WHITE, 0x00,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0x00, 0x00,0x00,0x66,0x66,0x00,0x3C,0x00,0x00,
+	BED, WHITE, 0x00,0xFF,0xFF,0xFF,0xFF,0xFF,0xFF,0x00, 0x00,0x00,0x78,0x78,0x78,0x78,0x00,0x00,
+	STEEL, BED, 0x00,0x00,0x00,0x00,0x3C,0x7E,0x7E,0x3C, 0x3C,0x18,0x18,0x18,0x00,0x00,0x00,0x00,
+	STEEL, BED, 0x00,0xFE,0xFE,0x1C,0x00,0x00,0x00,0x00, 0x00,0x00,0x00,0x06,0x06,0x06,0x06,0x00,
+	WHITE, WHITE, 0x66,0xE7,0x18,0x18,0x18,0x18,0xE7,0x66, 0,0,0,0,0,0,0,0,
+	RED, WHITE, 0x18,0x18,0x3C,0x7E,0x7E,0x7E,0x7E,0x3C, 0x00,0x00,0x00,0x00,0x7E,0x00,0x00,0x00,
+	SHEET, BRICK, 0xE7,0xFF,0xFF,0x7E,0x7E,0x7E,0x7E,0x7E, 0x00,0x00,0x00,0x7E,0x00,0x7E,0x00,0x00
+};
+
+static void icon(u8 y, const u8* bits, u8 color)
+{
+	u8 row, col, start;
+	for (row = 0; row < 8; ++row)
+		for (col = 0; col < 8; ++col)
+		{
+			if (!(bits[row] & (0x80 >> col)))
+				continue;
+			start = col;
+			while (col < 7 && (bits[row] & (0x80 >> (col + 1))))
+				++col;
+			fill(166 + start, y + row, 166 + col, y + row, color);
+		}
+}
+
 void GameUI_Inventory(const GameState* state, Language language)
 {
-	u8 i, x;
+	u8 i;
+	const u8* p;
 	u8 y = 33;
 	fill(158, 16, 251, 103, PANEL);
 	Draw_Box(158, 16, 251, 103, STEEL, VDP_OP_IMP);
@@ -391,73 +434,9 @@ void GameUI_Inventory(const GameState* state, Language language)
 	{
 		if (state->items[i] != ITEM_CARRIED)
 			continue;
-		if (i == ITEM_FOOD)
-		{
-			fill(166, y + 1, 173, y + 6, BED);
-			line(168, y + 2, 172, y + 2, GOLD);
-		}
-		else if (i == ITEM_KEY)
-		{
-			Draw_Box(166, y + 1, 169, y + 6, GOLD, VDP_OP_IMP);
-			line(170, y + 3, 175, y + 3, GOLD);
-			line(174, y + 3, 174, y + 6, GOLD);
-		}
-		else if (i == ITEM_ROPE)
-		{
-			line(166, y + 6, 171, y + 1, GOLD);
-			line(171, y + 1, 175, y + 6, GOLD);
-		}
-		else if (i == ITEM_MONEY)
-		{
-			fill(166, y + 1, 175, y + 6, GOLD);
-			line(168, y + 3, 173, y + 3, WHITE);
-		}
-		else if (i == ITEM_SAW)
-		{
-			line(166, y + 5, 174, y + 5, STEEL);
-			for (x = 167; x < 175; x += 3)
-				line(x, y + 5, x + 2, y + 7, STEEL);
-			fill(173, y + 3, 176, y + 7, GOLD);
-		}
-		else if (i == ITEM_LANTERN)
-		{
-			fill(166, y + 1, 173, y + 6, GOLD);
-			fill(172, y + 2, 176, y + 5, STEEL);
-		}
-		else if (i == ITEM_SHOVEL)
-		{
-			line(166, y + 6, 174, y + 1, STEEL);
-			line(165, y + 1, 170, y + 1, STEEL);
-			line(167, y, 170, y + 3, STEEL);
-		}
-		else if (i == ITEM_REVOLVER)
-		{
-			line(166, y + 3, 174, y + 3, STEEL);
-			line(171, y + 3, 169, y + 7, STEEL);
-		}
-		else if (i == ITEM_BONE)
-		{
-			line(166, y + 3, 174, y + 5, WHITE);
-			fill(165, y + 2, 168, y + 5, WHITE);
-			fill(172, y + 4, 175, y + 7, WHITE);
-		}
-		else if (i == ITEM_BEVERAGE)
-		{
-			fill(168, y, 174, y + 7, BLUE);
-			line(169, y + 3, 173, y + 3, WHITE);
-		}
-		else if (i == ITEM_CLOTHES)
-		{
-			line(166, y + 1, 170, y + 3, SHEET);
-			line(170, y + 3, 174, y + 1, SHEET);
-			line(166, y + 1, 167, y + 7, SHEET);
-			line(174, y + 1, 173, y + 7, SHEET);
-		}
-		else
-		{
-			fill(166, y, 175, y + 6, SHEET);
-			line(168, y + 2, 173, y + 2, WHITE);
-		}
+		p = item_icons + i * 18;
+		icon(y, p + 2, p[0]);
+		icon(y, p + 10, p[1]);
 		text(182, y + 1, item_name(i, language), WHITE, PANEL);
 		y += 10;
 	}
@@ -745,6 +724,11 @@ void GameUI_Result(const GameState* state, Language language, GameResult result)
 	case RESULT_BAD_FOOD: message = en ? "IT WAS BAD... NEEDS SEASONING." : "NAO ESTAVA BOA... SEM TEMPERO."; break;
 	case RESULT_LOST: message = en ? "YOU LOST THE OBJECT." : "VOCE PERDEU O OBJETO."; break;
 	case RESULT_BROKEN: message = en ? "OK... IT IS DONE." : "OK... ESTA FEITO."; break;
+	case RESULT_WHY: message = en ? "OK, BUT I DON'T KNOW WHY." : "OK, MAS NAO SEI PORQUE FEZ ISSO."; break;
+	case RESULT_TIDY_BED: message = en ? "THE BED LOOKS VERY NEAT." : "FICOU MUITO ARRUMADA..."; break;
+	case RESULT_BED_MASONRY: message = en ? "NO, THE BED IS MASONRY." : "NAO DA, A CAMA E DE ALVENARIA."; break;
+	case RESULT_DOOR_LOCKED: message = en ? "IT IS LOCKED." : "ESTA TRANCADA."; break;
+	case RESULT_NO_DOOR: message = en ? "THERE IS NO DOOR HERE." : "NAO HA NENHUMA PORTA POR PERTO."; break;
 	case RESULT_INPUT_FULL: message = en ? "LIMIT: 30 LETTERS OR SPACES." : "LIMITE: 30 LETRAS OU ESPACOS."; break;
 	default: message = en ? "COMMAND NOT AVAILABLE YET." : "COMANDO AINDA NAO DISPONIVEL."; break;
 	}

@@ -217,6 +217,7 @@ bool GameModel_IsFatal(GameResult result)
 	case RESULT_ELECTROCUTED:
 	case RESULT_DARK_DEATH:
 	case RESULT_FIRE_DEATH:
+	case RESULT_ASPHYXIA:
 	case RESULT_ALARM_DEATH:
 	case RESULT_BEAM_DEATH:
 	case RESULT_DOGS_DEATH:
@@ -453,6 +454,25 @@ GameResult GameModel_Command(GameState* state, Language language, const c8* inpu
 			return RESULT_NEWSPAPER_BURNED;
 		}
 		if (equals(command, "COLOQUE", "PUT", language) &&
+			equals(object, "AGUA", "WATER", language) &&
+			equals(target, "FOGO", "FIRE", language))
+		{
+			if (state->room != ROOM_FIRE)
+				return RESULT_NOTHING;
+			if (state->items[ITEM_WATER] != ITEM_CARRIED)
+				return RESULT_NOT_CARRIED;
+			return RESULT_ASPHYXIA;
+		}
+		if (equals(target, "CAMA", "BED", language) && state->room == ROOM_CELL)
+		{
+			if (equals(command, "COLOQUE", "PUT", language) &&
+				equals(object, "LENCOL", "SHEET", language))
+				return RESULT_TIDY_BED;
+			if (equals(command, "AMARRE", "TIE", language) &&
+				equals(object, "CORDA", "ROPE", language))
+				return RESULT_BED_MASONRY;
+		}
+		if (equals(command, "COLOQUE", "PUT", language) &&
 			equals(object, "COBERTOR", "BLANKET", language) &&
 			equals(target, "FOGO", "FIRE", language))
 		{
@@ -639,6 +659,9 @@ GameResult GameModel_Command(GameState* state, Language language, const c8* inpu
 		}
 		return RESULT_UNKNOWN;
 	}
+	if (equals(command, "ABRA", "OPEN", language) &&
+		equals(object, "PORTA", "DOOR", language))
+		return state->room == ROOM_DOOR ? RESULT_DOOR_LOCKED : RESULT_NO_DOOR;
 	if (equals(object, "CAMA", "BED", language))
 	{
 		if (state->room != ROOM_CELL)
@@ -784,6 +807,11 @@ GameResult GameModel_Command(GameState* state, Language language, const c8* inpu
 		state->items[ITEM_STRIPS] = ITEM_ABSENT;
 		state->items[ITEM_ROPE] = ITEM_CARRIED;
 		return RESULT_TIED;
+	}
+	if (equals(command, "RASGUE", "TEAR", language) && item == ITEM_CLOTHES)
+	{
+		state->items[item] = ITEM_ABSENT;
+		return RESULT_WHY;
 	}
 	if (equals(command, "RASGUE", "TEAR", language) &&
 		(item == ITEM_MONEY || item == ITEM_NEWSPAPER ||

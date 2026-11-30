@@ -6,7 +6,9 @@
 #define PATTERN_SIZE 2048
 #define COLOR_SIZE (PATTERN_SIZE / 4)
 #define TABLE_SIZE 6144
-#define PAINT_STACK_SIZE 255
+#ifndef PAINT_STACK_SIZE
+#define PAINT_STACK_SIZE 32
+#endif
 
 u8 g_Scratch[PATTERN_SIZE];
 static u8 colors[COLOR_SIZE];

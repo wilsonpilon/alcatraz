@@ -48,7 +48,7 @@ das salas visitadas; **Esc** sai do jogo. Comandos escondidos:
 | Marco | Conteúdo | Estado |
 |---|---|---|
 | O1–O4 | Cela até a fuga completa | Concluído e validado no openMSX |
-| E1 | Interações laterais extras (RASGUE, COMA, JOGUE, QUEBRE) | Concluído (parcial; demais mensagens do original ficam como evolução) |
+| E1 | Interações laterais extras (RASGUE, COMA, JOGUE, QUEBRE, ABRA PORTA, AMARRE CORDA CAMA, COLOQUE LENCOL CAMA, COLOQUE AGUA FOGO) | Concluído |
 | E2 | Pátio pós-poço (saída do prédio R138 e fuga pelo poço R084) | Concluído (já coberto pela rota completa) |
 | E3 | Revisão visual geral | Concluído (rodapé do painel de resultado corrigido) |
 
