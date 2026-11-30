@@ -244,3 +244,11 @@ em R092, a lanterna em R104 e a serra/tomada/porta em R035. R021 e acessivel
 alem da porta; R093 permanece inacessivel. Testes O3 passaram no openMSX em
 portugues e ingles; O4 e o proximo marco.
 2026-11-29 — E1 (verbos laterais), E2 (patio, ja coberto pela rota) e E3 (revisao visual, 22 icones 8x8 novos) concluidos. Logotipo de abertura inicial removido (6.46); requisito de mapper retirado (jogo usa 64 KB). Proxima fase: som e musica PSG+FM.
+
+
+RETOMADA EM OUTRO PC — estado em 2026-11-30 (build 6.47, git main sincronizado)
+- Requisitos de ferramentas: SDCC + MSXgl (instalar separadamente), Node, Python, openMSX com Panasonic_FS-A1WX, extensoes slotexpander/msxdos2/ram512k e disco out\disk.
+- Build: build.bat (gera out\alcatraz.com, ALCATRAZ.SC5, ALCATRAZ.DBG e out\disk). Testes: python -m unittest discover -s tests -p test_*.py.
+- Memoria: conferir s__HEAP em out\alcatraz.noi (atual 0xC0BA; topo do TPA 0xDB06).
+- Concluido: O1-O5, E1-E3, icones 8x8, DEBUG AUTO/MAPA, README com capturas.
+- PROXIMA FASE (audio): S1 player PSG+FM proprio e pequeno; S2 efeitos de uso de objetos; S3 musica de abertura; S4 musicas de salas especificas (dados lidos de arquivo em disco em blocos pequenos). Pendentes: teste openMSX da rota completa no build atual; limpar tests\smoke (ainda cita mapper).
