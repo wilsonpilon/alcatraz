@@ -84,6 +84,10 @@ tecla continua e **Esc** devolve o controle ao jogador. `DEBUG MAPA`
 Minimapa: **Tab** ou o comando `MAPA` (`MAP`) mostra as salas visitadas;
 as não exploradas ficam escuras. Qualquer tecla volta ao jogo.
 
+Cada build recria `out\disk\` com os arquivos mais novos (`alcatraz.com`,
+`ALCATRAZ.SC5`, `ALCATRAZ.DBG`, `AUTOEXEC.BAT` e, se presentes, os arquivos
+do MSX-DOS 2). Use-o como DirAsDisk no openMSX: `-diska out\disk`.
+
 Para executar os testes gráficos de hardware no openMSX, depois do
 build, use `pwsh -File tests\run-smoke.ps1 -OpenMSX caminho\openmsx.exe`.
 São necessárias as ROMs das máquinas Panasonic FS-A1WX e FS-A1FX e Philips

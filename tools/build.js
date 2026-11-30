@@ -84,4 +84,15 @@ if (result.error || result.status !== 0 || !fs.existsSync(binary)) {
     process.exit(1);
 }
 fs.writeFileSync(versionPath, JSON.stringify(next, null, 2) + "\n");
+
+// Diretorio pronto para o DirAsDisk do openMSX (-diska out\disk).
+const disk = path.join(out, "disk");
+fs.rmSync(disk, { recursive: true, force: true });
+fs.mkdirSync(disk, { recursive: true });
+for (const name of ["alcatraz.com", "ALCATRAZ.SC5", "ALCATRAZ.DBG", "MSXDOS2.SYS", "COMMAND2.COM"]) {
+    const source = path.join(out, name);
+    if (fs.existsSync(source))
+        fs.copyFileSync(source, path.join(disk, name));
+}
+fs.writeFileSync(path.join(disk, "AUTOEXEC.BAT"), "ALCATRAZ\r\n");
 console.log(`Compilacao ${number}: ${next.codename} - ${next.subtitle}`);
