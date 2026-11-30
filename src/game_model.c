@@ -785,5 +785,27 @@ GameResult GameModel_Command(GameState* state, Language language, const c8* inpu
 		state->items[ITEM_ROPE] = ITEM_CARRIED;
 		return RESULT_TIED;
 	}
+	if (equals(command, "RASGUE", "TEAR", language) &&
+		(item == ITEM_MONEY || item == ITEM_NEWSPAPER ||
+		item == ITEM_BLANKET || item == ITEM_CARDS))
+	{
+		state->items[item] = ITEM_ABSENT;
+		return item == ITEM_MONEY ? RESULT_WASTED : RESULT_USELESS;
+	}
+	if (item == ITEM_FOOD && equals(command, "COMA", "EAT", language))
+	{
+		state->items[item] = ITEM_ABSENT;
+		return RESULT_BAD_FOOD;
+	}
+	if (equals(command, "JOGUE", "THROW", language))
+	{
+		state->items[item] = ITEM_ABSENT;
+		return RESULT_LOST;
+	}
+	if (equals(command, "QUEBRE", "BREAK", language))
+	{
+		state->items[item] = ITEM_ABSENT;
+		return RESULT_BROKEN;
+	}
 	return RESULT_UNKNOWN;
 }

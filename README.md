@@ -6,6 +6,52 @@ com caracteres semigráficos. A nova versão pretende trazer ambientes
 ilustrados, inventário gráfico e música, inspirando-se na apresentação MSX2
 do projeto [San Quentin](https://github.com/wilsonpilon/sanquentin).
 
+## Capturas de tela
+
+Capturas reais do jogo rodando no openMSX (Panasonic FS-A1WX, MSX-DOS 2).
+
+| Disprosoft | Seleção de idioma |
+|---|---|
+| ![Logotipo Disprosoft](docs/img/disprosoft.png) | ![Seleção de idioma](docs/img/idioma.png) |
+
+| Requisitos do sistema | Abertura |
+|---|---|
+| ![Verificação do sistema](docs/img/requisitos.png) | ![Tela de abertura](docs/img/abertura.png) |
+
+| A cela inicial | Mapa completo (`DEBUG MAPA`) |
+|---|---|
+| ![Cela](docs/img/cela.png) | ![Mapa completo](docs/img/mapa.png) |
+
+## Visão geral
+
+- **Plataforma:** MSX 2 ou superior com MSX-DOS 2, mapper de 512 KB, PSG e
+  MSX-MUSIC (FM). Desenvolvido em C com SDCC e [MSXgl](https://github.com/aoineko-fr/MSXgl).
+- **Jogo:** 18 salas jogáveis (grade 14×10), inventário gráfico, comandos de
+  texto em português ou inglês, armadilhas fatais e fuga final pelo poço.
+- **Arquivos de execução:** `alcatraz.com`, `ALCATRAZ.SC5` e, opcionalmente,
+  `ALCATRAZ.DBG` (apenas para o comando oculto `DEBUG AUTO`).
+- **Como rodar no openMSX:** depois de `build.bat`, use
+  `-diska out\disk` (diretório gerado a cada compilação com o `AUTOEXEC.BAT`).
+- **Limite de memória:** código, dados e pilha cabem abaixo de 0xDB06, o topo
+  da TPA do MSX-DOS 2; a RAM mapeada não aumenta esse limite.
+
+## Como jogar
+
+Digite comandos de uma a três palavras, como `OLHE`, `INVENTARIO`,
+`PEGUE CORDA` ou `COLOQUE PILHA LANTERNA`. As direções são `N`, `S`, `L` e
+`OESTE` (em inglês `N`, `S`, `E`, `WEST`). **Tab** (ou `MAPA`/`MAP`) abre o minimapa
+das salas visitadas; **Esc** sai do jogo. Comandos escondidos:
+`DEBUG MAPA` (mapa completo) e `DEBUG AUTO` (percorre a solução).
+
+## Roteiro de desenvolvimento
+
+| Marco | Conteúdo | Estado |
+|---|---|---|
+| O1–O4 | Cela até a fuga completa | Concluído e validado no openMSX |
+| E1 | Interações laterais extras | Em andamento |
+| E2 | Pátio pós-poço (final do original) | Pendente |
+| E3 | Revisão visual geral | Pendente |
+
 ## 6.1 — Fuga completa: setores O1–O4
 
 Pré-release: o percurso de R079 até a fuga pelo poço em R084 está

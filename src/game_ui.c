@@ -740,6 +740,11 @@ void GameUI_Result(const GameState* state, Language language, GameResult result)
 		text(8, 119, en ? "YOU ESCAPED FROM ALCATRAZ!" : "VOCE ESCAPOU DE ALCATRAZ!", GOLD, INK);
 		text(8, 130, en ? "PRESS ESC TO RETURN." : "APERTE ESC PARA SAIR.", WHITE, INK);
 		return;
+	case RESULT_WASTED: message = en ? "OK, BUT IT IS A WASTE." : "OK, MAS E UM DESPERDICIO."; break;
+	case RESULT_USELESS: message = en ? "OK, IT SEEMED USELESS ANYWAY." : "OK, NAO PARECIA MUITO UTIL."; break;
+	case RESULT_BAD_FOOD: message = en ? "IT WAS BAD... NEEDS SEASONING." : "NAO ESTAVA BOA... SEM TEMPERO."; break;
+	case RESULT_LOST: message = en ? "YOU LOST THE OBJECT." : "VOCE PERDEU O OBJETO."; break;
+	case RESULT_BROKEN: message = en ? "OK... IT IS DONE." : "OK... ESTA FEITO."; break;
 	case RESULT_INPUT_FULL: message = en ? "LIMIT: 30 LETTERS OR SPACES." : "LIMITE: 30 LETRAS OU ESPACOS."; break;
 	default: message = en ? "COMMAND NOT AVAILABLE YET." : "COMANDO AINDA NAO DISPONIVEL."; break;
 	}

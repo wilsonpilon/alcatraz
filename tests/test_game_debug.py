@@ -48,6 +48,7 @@ static u8 stop_at_first_room;
 static bool escape_pressed;
 static u8 failures;
 static u16 prompts;
+static GameState* g_state;
 
 bool Keyboard_IsKeyPressed(u8 key)
 {
@@ -70,7 +71,7 @@ u8 GameInput_Read(void)
         escape_pressed = TRUE;
         return GAME_INPUT_ESCAPE;
     }
-    return 'A';
+    return g_state && g_state->escaped ? GAME_INPUT_ESCAPE : 'A';
 }
 
 void GameUI_Init(const GameState* state, Language language)
@@ -105,6 +106,7 @@ void GameUI_DebugFailure(Language language) { (void)language; ++failures; }
 int main(void)
 {
     GameState state;
+    g_state = &state;
     GameModel_Init(&state);
     stop_at_first_room = TRUE;
     GameDebug_Autoplay(&state, LANGUAGE_PORTUGUESE);
