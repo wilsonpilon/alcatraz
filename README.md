@@ -10,17 +10,17 @@ do projeto [San Quentin](https://github.com/wilsonpilon/sanquentin).
 
 Capturas reais do jogo rodando no openMSX (Panasonic FS-A1WX, MSX-DOS 2).
 
-| Disprosoft | Seleção de idioma |
+| Seleção de idioma | Requisitos do sistema |
 |---|---|
-| ![Logotipo Disprosoft](docs/img/disprosoft.png) | ![Seleção de idioma](docs/img/idioma.png) |
+| ![Seleção de idioma](docs/img/idioma.png) | ![Verificação do sistema](docs/img/requisitos.png) |
 
-| Requisitos do sistema | Abertura |
+| Abertura | Cela |
 |---|---|
-| ![Verificação do sistema](docs/img/requisitos.png) | ![Tela de abertura](docs/img/abertura.png) |
+| ![Tela de abertura](docs/img/abertura.png) | ![Cela inicial](docs/img/cela.png) |
 
-| A cela inicial | Mapa completo (`DEBUG MAPA`) |
-|---|---|
-| ![Cela](docs/img/cela.png) | ![Mapa completo](docs/img/mapa.png) |
+| Mapa completo (`DEBUG MAPA`) |
+|---|
+| ![Mapa completo](docs/img/mapa.png) |
 
 ## Visão geral
 
@@ -61,9 +61,8 @@ O5 começou com uma rota alternativa: a pá em R040 abre o acesso ao dinheiro
 em R140 pela passagem sob a terra em R112. Armadilhas letais encerram a
 partida; pressione **S** (português) ou **Y** (inglês) para reiniciar, ou
 **N/Esc** para sair.
-Após as verificações mínimas de DOS e modelo, o programa recria o logotipo
-Disprosoft em SCREEN 2, mantém a imagem por cerca de 2,5 a 3 segundos e
-avança automaticamente para a seleção de idioma em SCREEN 5. Use
+Após as verificações mínimas de DOS e modelo, o programa abre diretamente a
+seleção de idioma em SCREEN 5. Use
 **esquerda/direita** para escolher português ou inglês e **Enter** para
 confirmar; **Esc** retorna ao DOS. O diagnóstico, a tela de título e as
 mensagens posteriores usam o idioma escolhido. O programa exige MSX 2 ou
@@ -157,24 +156,14 @@ O teste openMSX de interface cobre os setores O1–O3, as ações, portas,
 objetos e saída em ambos os idiomas:
 `pwsh -File tests\run-game.ps1 -OpenMSX caminho\openmsx.exe`.
 
-Para comparar a abertura com a listagem BASIC local em
-`docs\disprosoft.bas`, execute
-`pwsh -File tests\run-logo.ps1 -OpenMSX caminho\openmsx.exe`. O teste corrige
-apenas na cópia temporária a junção das linhas 40 e 41 e mantém a imagem
-original na tela para comparação. Na máquina testada, a tradução apresenta
-19 pixels de diferença nos contornos, em 49.152 pixels; paleta e texto
-coincidem. As capturas e discos de teste ficam em `out\logo-test\`.
-
 O código está dividido em inicialização (`src\main.c`), diagnóstico
-(`src\diagnostic.c`), abertura Disprosoft (`src\disprosoft.c`), título
+(`src\diagnostic.c`), título
 (`src\title_logo.c`), imagem SC5 (`src\opening.c`) e impactos com som
 (`src\opening_shots.c`); `src\language.c` concentra a seleção de idioma.
 O início do jogo está separado em controle (`src\game.c`), estado e comandos
 (`src\game_model.c`), mapa (`src\game_map.c`), teclado (`src\game_input.c`)
 e desenho (`src\game_ui.c`).
-A abertura Disprosoft
-desenha primitivas em SCREEN 2; os contornos de arcos são uma aproximação
-inteira ao BASIC. O logotipo do título usa as coordenadas da listagem
+O logotipo do título usa as coordenadas da listagem
 `docs\abertura.asc`, preservando o desenho estilizado; os textos da abertura
 usam uma fonte diferente da empregada no diagnóstico.
 
@@ -207,10 +196,9 @@ refletem o conteúdo da respectiva tag.
   distribuídas sob [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 - **ASCII Corporation**: fonte latina de BIOS incluída pelo MSXgl; o arquivo
   informa que seu uso é livre em aplicações MSX.
-- **Disprosoft**: identidade visual reproduzida a partir da listagem BASIC
-  fornecida para referência. O responsável pelo projeto confirmou possuir as
-  permissões necessárias para publicar a reprodução e a listagem; isso não
-  implica concessão de direitos a terceiros sobre a marca ou o logotipo.
+- **Disprosoft**: o logotipo da abertura original foi removido da versão
+  atual para liberar memória para som e música; a listagem de referência
+  continua em `docs\disprosoft.bas`.
 - A imagem de abertura foi fornecida pelo usuário, que confirmou autorização
   para publicá-la e publicar sua conversão; sua licença específica ainda
   será definida.

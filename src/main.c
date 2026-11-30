@@ -1,7 +1,6 @@
 #include "msxgl.h"
 #include "dos.h"
 #include "diagnostic.h"
-#include "disprosoft.h"
 #include "language.h"
 #include "opening.h"
 
@@ -27,13 +26,6 @@ void main(void)
 	if (Sys_GetMSXVersion() < MSXVER_2)
 	{
 		DOS_StringOutput("ALCATRAZ requer MSX 2 ou superior.\r\n$");
-		DOS_Exit(1);
-		return;
-	}
-	if (!Disprosoft_Show())
-	{
-		BIOS_InterSlotCall(g_EXPTBL[0], R_INITXT);
-		DOS_StringOutput("Falha ao desenhar a abertura Disprosoft.\r\n$");
 		DOS_Exit(1);
 		return;
 	}

@@ -9,9 +9,8 @@
 
 extern const u8 g_Font_MGL_Sample6[];
 
-extern u8 g_Scratch[];
-#define g_Buffer g_Scratch
 #define BUFFER_SIZE 1024
+static u8 g_Buffer[BUFFER_SIZE];
 
 bool LoadSC5(const c8* filename)
 {

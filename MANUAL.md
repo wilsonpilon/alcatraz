@@ -37,8 +37,8 @@ O arquivo SC5 deve ser o distribuído com o executável. O pacote não inclui
 arquivos de sistema do MSX-DOS. Para compilar ou usar o disco de testes com
 openMSX, consulte as instruções do [README](README.md).
 
-1. Depois das verificações mínimas de DOS e modelo, a abertura Disprosoft
-   aparece e avança automaticamente.
+1. Depois das verificações mínimas de DOS e modelo, a seleção de idioma
+   aparece.
 2. Na seleção de idioma, use **esquerda/direita** e confirme com **Enter**.
    **Esc** retorna ao DOS. As verificações anteriores à seleção permanecem
    em português.
