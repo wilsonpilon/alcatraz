@@ -64,7 +64,8 @@ proc leave {} {
 
 set font [read_font g_Font_MGL_Sample6]
 set title_font [read_font g_Font_MGL_Std1]
-after time 5 {type_via_keybuf "\r"}
+after time 5 {screenshot -raw [file join $::output state-5.png]}
+after time 15 {screenshot -raw [file join $::output state-15.png]}
 after time 32 {
 	set image [debug read_block VRAM 0 27136]
 	if {([debug read {VDP regs} 0] & 14) != 6 ||
@@ -130,6 +131,16 @@ proc confirm {} {
 
 proc diagnostic {} {
 	set image [debug read_block VRAM 0 27136]
+	set check_text [expr {$::case eq "pt" ? "VERIFICACAO DO SISTEMA" : "SYSTEM CHECK"}]
+	if {([debug read {VDP regs} 0] & 14) != 6 ||
+		![text_matches $image $::font 4 32 52 $check_text]} {
+		if {![info exists ::diagnostic_retries]} {set ::diagnostic_retries 0}
+		if {[incr ::diagnostic_retries] < 30} {
+			after time 0.2 diagnostic
+			return
+		}
+		fail "diagnostico nao apareceu"
+	}
 	if {$::case eq "pt"} {
 		if {![text_matches $image $::font 4 32 52 "VERIFICACAO DO SISTEMA"] ||
 			![text_matches $image $::font 4 32 142 "SISTEMA COMPATIVEL"]} {
@@ -145,7 +156,7 @@ proc diagnostic {} {
 	}
 	if {$::case eq "en-nofm"} {
 		if {![text_matches $image $::font 4 32 142 "REQUIREMENTS NOT MET"] ||
-			![text_matches $image $::font 3 180 112 "FAIL"]} {
+			![text_matches $image $::font 3 181 112 "FAIL"]} {
 			fail "falha de FM em ingles"
 		}
 		keymatrixdown 7 0x80

@@ -22,7 +22,7 @@ foreach ($case in @("pt", "en")) {
     $log = Join-Path $work "$case.log"
     if (Test-Path $log) { Remove-Item $log }
     $arguments = @("-machine", "Panasonic_FS-A1WX", "-ext", "slotexpander", "-ext", "msxdos2",
-        "-ext", "ram2mb", "-diska", "`"$(Join-Path $work 'game.dsk')`"",
+        "-ext", "ram512k", "-diska", "`"$(Join-Path $work 'game.dsk')`"",
         "-script", "`"$(Join-Path $PSScriptRoot 'game.tcl')`"")
     $process = Start-Process $OpenMSX -ArgumentList $arguments -PassThru
     if (!$process.WaitForExit(120000)) {

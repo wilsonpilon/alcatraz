@@ -93,7 +93,7 @@ foreach ($case in $cases) {
     } finally { Pop-Location }
     $machine = if ($case -eq "incompatible") { "Panasonic_FS-A1FX" } else { "Panasonic_FS-A1WX" }
     $arguments = @("-machine", $machine, "-ext", "slotexpander", "-ext", "msxdos2",
-        "-ext", "ram2mb", "-diska", "`"$disk`"",
+        "-ext", "ram512k", "-diska", "`"$disk`"",
         "-script", "`"$(Join-Path $PSScriptRoot 'sc5.tcl')`"")
     $process = Start-Process $OpenMSX -ArgumentList $arguments -PassThru
     if (!$process.WaitForExit(90000)) {

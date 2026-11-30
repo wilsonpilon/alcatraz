@@ -10,10 +10,51 @@ static const u8 palette[32] = {
 	0x33,3, 0x00,0, 0x00,0, 0x00,0, 0x00,0, 0x00,0, 0x00,0, 0x00,0
 };
 
-static void text(u16 x, u16 y, const c8* message)
+static void text(u16 x, u16 y, u8 foreground, u8 background, const c8* message)
 {
-	Print_SetPosition(x, y);
-	Print_DrawText(message);
+	u8 line_buffer[128];
+	u16 length = 0;
+	u16 start = x >> 1;
+	u16 count;
+	u8 row;
+
+	while (message[length])
+		++length;
+	count = ((x & 1) + length * 6 + 1) >> 1;
+	if (!count)
+		return;
+
+	VDP_CommandWait();
+	for (row = 0; row < 8; ++row)
+	{
+		u16 i;
+		u16 index = 0;
+		const c8* character = message;
+		for (i = 0; i < count; ++i)
+			line_buffer[i] = (background << 4) | background;
+
+		while (*character)
+		{
+			u8 code = (u8)*character++;
+			u8 bits = g_Font_MGL_Sample6[4 +
+				((u16)(code - g_Font_MGL_Sample6[2]) * 8) + row];
+			u8 column;
+			for (column = 0; column < 6; ++column)
+			{
+				u16 pixel = (x & 1) + index * 6 + column;
+				if (bits & (0x80 >> column))
+				{
+					u16 byte = pixel >> 1;
+					if (pixel & 1)
+						line_buffer[byte] = (line_buffer[byte] & 0xF0) | foreground;
+					else
+						line_buffer[byte] = (line_buffer[byte] & 0x0F) | (foreground << 4);
+				}
+			}
+			++index;
+		}
+		VDP_WriteVRAM(line_buffer, (y + row) * 128 + start, 0, count);
+	}
 }
 
 static void brazil_flag(void)
@@ -74,16 +115,13 @@ bool Language_Select(Language* language)
 	Draw_FillBox(6, 7, 249, 203, NAVY, VDP_OP_IMP);
 	Draw_Box(6, 7, 249, 203, BLUE, VDP_OP_IMP);
 	Draw_FillBox(14, 15, 241, 42, RED, VDP_OP_IMP);
-	Print_SetBitmapFont(g_Font_MGL_Sample6);
-	Print_SetMode(PRINT_MODE_BITMAP);
-	Print_SetColor(WHITE, RED);
-	text(104, 20, "ALCATRAZ");
-	text(76, 30, "IDIOMA / LANGUAGE");
-	Print_SetColor(WHITE, NAVY);
-	text(36, 127, "PORTUGUES");
-	text(168, 127, "ENGLISH");
-	text(24, 163, "SETAS / ARROWS: ESCOLHER / SELECT");
-	text(26, 176, "ENTER: OK    ESC: SAIR / EXIT");
+	VDP_EnableDisplay(TRUE);
+	text(104, 20, WHITE, RED, "ALCATRAZ");
+	text(76, 30, WHITE, RED, "IDIOMA / LANGUAGE");
+	text(36, 127, WHITE, NAVY, "PORTUGUES");
+	text(168, 127, WHITE, NAVY, "ENGLISH");
+	text(24, 163, WHITE, NAVY, "SETAS / ARROWS: ESCOLHER / SELECT");
+	text(26, 176, WHITE, NAVY, "ENTER: OK    ESC: SAIR / EXIT");
 	brazil_flag();
 	usa_flag();
 	highlight(selected);

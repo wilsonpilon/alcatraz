@@ -6,17 +6,24 @@ com caracteres semigráficos. A nova versão pretende trazer ambientes
 ilustrados, inventário gráfico e música, inspirando-se na apresentação MSX2
 do projeto [San Quentin](https://github.com/wilsonpilon/sanquentin).
 
-## 5.9 — Machine Gun Kelly: setores O1–O3
+## 6.1 — Fuga completa: setores O1–O4
 
-Pré-release: o percurso de R079 até a porta cortada em R035 está jogável.
+Pré-release: o percurso de R079 até a fuga pelo poço em R084 está
+implementado. A sequência O4 usa a lanterna, o jornal, o fogo, o alarme,
+o feixe de luz, os cães e o carcereiro.
+O5 começou com uma rota alternativa: a pá em R040 abre o acesso ao dinheiro
+em R140 pela passagem sob a terra em R112. Armadilhas letais encerram a
+partida; pressione **S** (português) ou **Y** (inglês) para reiniciar, ou
+**N/Esc** para sair.
 Após as verificações mínimas de DOS e modelo, o programa recria o logotipo
 Disprosoft em SCREEN 2, mantém a imagem por cerca de 2,5 a 3 segundos e
 avança automaticamente para a seleção de idioma em SCREEN 5. Use
 **esquerda/direita** para escolher português ou inglês e **Enter** para
 confirmar; **Esc** retorna ao DOS. O diagnóstico, a tela de título e as
-mensagens posteriores usam o idioma escolhido. O programa exige MSX 2+,
-MSX-DOS 2, mapper principal de pelo menos 2048 KB, PSG e MSX-MUSIC/FM. Em sistemas
-anteriores a MSX 2+ ou DOS 2, a mensagem é exibida em texto.
+mensagens posteriores usam o idioma escolhido. O programa exige MSX 2 ou
+superior, MSX-DOS 2, mapper principal de pelo menos 512 KB, PSG e
+MSX-MUSIC/FM. Em sistemas anteriores a MSX 2 ou DOS 2, a mensagem é exibida
+em texto.
 
 Em uma máquina compatível, pressione **Enter** no diagnóstico para abrir a
 tela de título: a imagem aparece primeiro e o logotipo original é desenhado
@@ -34,17 +41,16 @@ arquivo produz uma mensagem de erro.
 
 Na cela, a cena e o inventário ocupam a parte superior, com texto e comandos
 abaixo. Digite `OLHE`, `PEGUE LENCOL`, `RASGUE LENCOL`, `AMARRE TIRAS`
-ou consulte os demais comandos no [manual](MANUAL.md). Explore o primeiro
-setor até R024; suborne o guarda em R092, pegue a lanterna em R104 e use a
-serra para abrir a porta em R035. As setas também funcionam; em inglês
-usam-se N, S, E, W. Objetos deixados permanecem na sala correta. A cadeira
-elétrica em R093 e as áreas seguintes ainda não estão acessíveis; salvamento,
-o restante da fuga e a música continuam pendentes.
+ou consulte os demais comandos no [manual](MANUAL.md). O percurso atravessa
+os setores O1–O4: da cela, passando pela porta serrada em R035, até a saída
+no poço em R084. As setas também funcionam; em inglês usam-se N, S, E, W.
+Objetos deixados permanecem na sala correta. A cadeira elétrica em R093
+continua inacessível; outras ações laterais ainda estão em desenvolvimento.
+Salvamento e música também estão pendentes.
 
 O mapa de dados contém as 140 posições e os códigos direcionais iniciais do
-BASIC. Apenas as salas dos setores O1–O3 e a posição acessível logo além da
-porta de R035 estão liberadas; as demais condições e alterações de passagem
-serão implementadas junto com as próximas áreas.
+BASIC. Todas as salas, exceto R093, estão acessíveis; perigos não resolvidos
+podem ser fatais.
 
 O mapper é medido pelo total de segmentos do mapper principal informado pelo
 DOS 2, não pela soma dos cartuchos nem pela quantidade livre. A detecção de
@@ -68,10 +74,21 @@ VRAM 0 e conteúdo completo, e usa a paleta da imagem de abertura compilada
 no programa. A pasta `out\` e as ferramentas não são versionadas.
 Os arquivos de sistema MSX-DOS não são fornecidos neste projeto.
 
-Para executar os quatro testes gráficos de hardware no openMSX, depois do
+Comandos ocultos (easter eggs) no próprio `alcatraz.com`:
+`DEBUG AUTO` executa a rota de [RESOLVE.md](RESOLVE.md), lida do arquivo
+`ALCATRAZ.DBG` (gerado em `out\` pelo build; copie-o junto com o `.com`),
+conferindo resultado e sala após cada comando. A cada sala nova, qualquer
+tecla continua e **Esc** devolve o controle ao jogador. `DEBUG MAPA`
+(`DEBUG MAP`) alterna o mapa completo com todas as ligações.
+
+Minimapa: **Tab** ou o comando `MAPA` (`MAP`) mostra as salas visitadas;
+as não exploradas ficam escuras. Qualquer tecla volta ao jogo.
+
+Para executar os testes gráficos de hardware no openMSX, depois do
 build, use `pwsh -File tests\run-smoke.ps1 -OpenMSX caminho\openmsx.exe`.
-São necessárias as ROMs das máquinas Panasonic FS-A1WX e FS-A1FX, além das
-extensões do openMSX. O disco temporário de teste é gerado em `out\`.
+São necessárias as ROMs das máquinas Panasonic FS-A1WX e FS-A1FX e Philips
+NMS 8245, além das extensões do openMSX. O disco temporário de teste é gerado
+em `out\`.
 Ele inclui `ALCATRAZ.BAS`, cópia de `docs\alcatraz.bas`, para comparação com
 a listagem de referência no MSX-BASIC. O disco inicia a recriação por
 `AUTOEXEC.BAT`; para executar o BASIC, inicie o MSX-BASIC com suporte a disco,
@@ -83,8 +100,11 @@ durante as animações, falhas de arquivo e bloqueio em máquina incompatível:
 `pwsh -File tests\run-sc5.ps1 -OpenMSX caminho\openmsx.exe`.
 Para testar a seleção, os dois idiomas, Esc, falha de imagem e ausência de FM:
 `pwsh -File tests\run-language.ps1 -OpenMSX caminho\openmsx.exe`.
-Para testar os setores O1–O3, as ações, portas, objetos e saída em ambos os
-idiomas:
+Para testar a rota completa até R084, o desvio da pá/terra e os resultados
+fatais em português e inglês:
+`python -m unittest tests\test_game_model.py`.
+O teste openMSX de interface cobre os setores O1–O3, as ações, portas,
+objetos e saída em ambos os idiomas:
 `pwsh -File tests\run-game.ps1 -OpenMSX caminho\openmsx.exe`.
 
 Para comparar a abertura com a listagem BASIC local em
@@ -159,13 +179,13 @@ o registro de decisões, andamento e próximos passos.
 - [Manual do jogo](MANUAL.md): requisitos, controles atuais e orientações
   provisórias para a aventura.
 - [Mapa visual em PNG](https://github.com/wilsonpilon/alcatraz/blob/main/MAPA.png): grade inicial, objetos e passagens;
-  contém spoilers e não representa um jogo já implementado.
+  contém spoilers; O1–O4 e o desvio da pá/terra de O5 estão implementados.
 - [Mapa de salas](https://github.com/wilsonpilon/alcatraz/blob/main/MAPA.md): 140 posições do BASIC, saídas direcionais,
   condições e correspondência com o roteiro ilustrado.
 - [Referência do original](REFERENCIA_ORIGINAL.md): vocabulário, objetos,
   despacho de ações e fragmentos literais de mensagens.
-- [Solução de referência](https://github.com/wilsonpilon/alcatraz/blob/main/RESOLVE.md): caminho de fuga validado na versão
-  BASIC em inglês, sem pressupor que o remake já esteja jogável.
+- [Solução de referência](https://github.com/wilsonpilon/alcatraz/blob/main/RESOLVE.md): caminho validado na versão
+  BASIC em inglês e no modelo do remake até a fuga em R084.
 
 Os documentos de referência e os dados iniciais do mapa são gerados por
 `python tools\mapa_alcatraz.py`. Para conferir

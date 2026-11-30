@@ -38,6 +38,8 @@ u8 GameInput_Read(void)
 		return remember(7, 0x80, GAME_INPUT_ENTER);
 	if (IS_KEY_PRESSED(value, KEY_BS))
 		return remember(7, 0x20, GAME_INPUT_BACKSPACE);
+	if (IS_KEY_PRESSED(value, KEY_TAB))
+		return remember(7, 0x08, GAME_INPUT_MAP);
 	value = Keyboard_Read(8);
 	if (IS_KEY_PRESSED(value, KEY_SPACE))
 		return remember(8, 0x01, ' ');

@@ -15,6 +15,7 @@ if (Test-Path -LiteralPath $OutputPath) {
 $files = @(
     'out\alcatraz.com'
     'out\ALCATRAZ.SC5'
+    'out\ALCATRAZ.DBG'
     'README.md'
     'MANUAL.md'
     'OUTLINE.md'

@@ -2,6 +2,7 @@
 
 #include "msxgl.h"
 #include "language.h"
+#include "game_map.h"
 
 typedef enum
 {
@@ -14,6 +15,19 @@ typedef enum
 	ITEM_MONEY,
 	ITEM_SAW,
 	ITEM_LANTERN,
+	ITEM_BATTERY,
+	ITEM_CARDS,
+	ITEM_MATCHES,
+	ITEM_NEWSPAPER,
+	ITEM_WATER,
+	ITEM_MIRROR,
+	ITEM_TAPE,
+	ITEM_RECORDER,
+	ITEM_SHOVEL,
+	ITEM_REVOLVER,
+	ITEM_BONE,
+	ITEM_BEVERAGE,
+	ITEM_CLOTHES,
 	ITEM_COUNT
 } GameItem;
 
@@ -26,6 +40,8 @@ enum
 	ROOM_ROUTE_050 = 50,
 	ROOM_ROUTE_051 = 51,
 	ROOM_ROUTE_052 = 52,
+	ROOM_SHOVEL = 40,
+	ROOM_CLOTHES = 53,
 	ROOM_DOOR_APPROACH = 21,
 	ROOM_DOOR = 35,
 	ROOM_GUARD_ROUTE = 91,
@@ -37,6 +53,27 @@ enum
 	ROOM_LANTERN = 104,
 	ROOM_LANTERN_APPROACH = 105,
 	ROOM_LANTERN_ROUTE = 106,
+	ROOM_BATTERY = 23,
+	ROOM_CARDS = 23,
+	ROOM_MATCHES = 108,
+	ROOM_NEWSPAPER = 132,
+	ROOM_LIGHT_BEAM = 6,
+	ROOM_JAILER = 12,
+	ROOM_WELL = 84,
+	ROOM_BONE = 87,
+	ROOM_ALARM = 48,
+	ROOM_FIRE = 102,
+	ROOM_NEWSPAPER_DOOR = 116,
+	ROOM_BEVERAGE = 82,
+	ROOM_REVOLVER = 104,
+	ROOM_WATER = 127,
+	ROOM_MIRROR = 120,
+	ROOM_EARTH = 112,
+	ROOM_TAPE = 57,
+	ROOM_RECORDER = 31,
+	ROOM_DOGS = 136,
+	ROOM_DOGS_PASSAGE = 137,
+	ROOM_COURTYARD = 138,
 	ROOM_CORRIDOR = 77,
 	ROOM_GUARD = 78,
 	ROOM_CELL = 79,
@@ -57,7 +94,26 @@ typedef struct
 	bool saw_connected;
 	bool saw_powered;
 	bool door_open;
+	bool battery_in_lantern;
+	bool lantern_on;
+	bool newspaper_under_door;
+	bool newspaper_door_open;
+	bool fire_out;
+	bool alarm_disabled;
+	bool beam_redirected;
+	bool recorder_battery;
+	bool recorder_tape;
+	bool recorder_playing;
+	bool dogs_asleep;
+	bool jailer_gone;
+	bool rope_in_well;
+	bool earth_dug;
+	bool escaped;
+	u8 visited[(GAME_ROOM_COUNT + 7) / 8];
+	bool map_revealed;
 } GameState;
+
+bool GameModel_IsVisited(const GameState* state, u8 room);
 
 typedef enum
 {
@@ -101,9 +157,45 @@ typedef enum
 	RESULT_DOOR_CLOSED,
 	RESULT_DOOR_CUT,
 	RESULT_DOOR_ALREADY,
+	RESULT_INVENTORY_FULL,
+	RESULT_ELECTROCUTED,
+	RESULT_DARK_DEATH,
+	RESULT_FIRE_DEATH,
+	RESULT_ALARM_DEATH,
+	RESULT_BEAM_DEATH,
+	RESULT_DOGS_DEATH,
+	RESULT_JAILER_DEATH,
+	RESULT_WELL_DEATH,
+	RESULT_POISONED,
+	RESULT_DRUNK,
+	RESULT_KILLED,
+	RESULT_THREATENED,
+	RESULT_EXAMINED_PERSON,
+	RESULT_EARTH_BLOCKS,
+	RESULT_EARTH_DUG,
+	RESULT_EARTH_ALREADY,
+	RESULT_CLOTHES_FIT,
+	RESULT_SHOT,
+	RESULT_BONE_NOT_FOOD,
+	RESULT_EXAMINE_DOGS,
+	RESULT_LANTERN_NO_BATTERY,
+	RESULT_RECORDER_INCOMPLETE,
+	RESULT_ITEM_INSTALLED,
+	RESULT_PART_REMOVED,
+	RESULT_LANTERN_ON,
+	RESULT_NEWSPAPER_SET,
+	RESULT_NEWSPAPER_BURNED,
+	RESULT_FIRE_OUT,
+	RESULT_ALARM_DISABLED,
+	RESULT_BEAM_REDIRECTED,
+	RESULT_RECORDER_ON,
+	RESULT_JAILER_LEFT,
+	RESULT_ROPE_SECURED,
+	RESULT_ESCAPED,
 	RESULT_INPUT_FULL,
 	RESULT_UNKNOWN
 } GameResult;
 
 void GameModel_Init(GameState* state);
 GameResult GameModel_Command(GameState* state, Language language, const c8* input);
+bool GameModel_IsFatal(GameResult result);

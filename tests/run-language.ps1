@@ -25,7 +25,7 @@ foreach ($case in @("pt", "en", "en-missing", "en-nofm", "escape")) {
     } finally { Pop-Location }
     $machine = if ($case -eq "en-nofm") { "Panasonic_FS-A1FX" } else { "Panasonic_FS-A1WX" }
     $arguments = @("-machine", $machine, "-ext", "slotexpander", "-ext", "msxdos2",
-        "-ext", "ram2mb", "-diska", "`"$(Join-Path $work "$case.dsk")`"",
+        "-ext", "ram512k", "-diska", "`"$(Join-Path $work "$case.dsk")`"",
         "-script", "`"$(Join-Path $PSScriptRoot 'language.tcl')`"")
     $process = Start-Process $OpenMSX -ArgumentList $arguments -PassThru
     if (!$process.WaitForExit(90000)) {

@@ -96,6 +96,7 @@ proc next_step {} {
 		press 7 0x04
 		after time 4 {
 			if {([debug read {VDP regs} 0] & 14) == 6} {fail "Esc nao retornou ao DOS"}
+			screenshot -raw [file join $::output "$::case-exit.png"]
 			set file [open [file join $::output "$::case.log"] w]
 			puts $file PASS
 			close $file
@@ -220,16 +221,35 @@ proc start_game {} {
 	set sheet [expr {$::case eq "pt" ? ", LENCOL" : ", SHEET"}]
 	set empty [expr {$::case eq "pt" ? "VAZIO" : "EMPTY"}]
 	set sheet_x [expr {$::case eq "pt" ? 68 : 62}]
-	if {![text_matches $image 8 2 $title] || ![text_matches $image 8 119 $room] ||
+	if {![info exists ::env(ALCATRAZ_EXIT_TEST)] &&
+		(![text_matches $image 8 2 $title] || ![text_matches $image 8 119 $room] ||
 		![text_matches $image $sheet_x 130 $sheet] || ![text_matches $image 166 40 $empty] ||
 		[pixel $image 6 18] != 2 || [pixel $image 6 100] != 6 ||
-		[pixel $image 65 65] != 12} {
+		[pixel $image 65 65] != 12)} {
 		fail "tela inicial da cela, objetos ou paleta"
 	}
 	set throttle on
 	after time 0.3 {
 		screenshot -raw [file join $::output "$::case.png"]
 		set throttle off
+		if {[info exists ::env(ALCATRAZ_EXIT_TEST)]} {
+			press 7 0x04
+			after time 4 {
+				set file [open [file join $::output "$::case-exit.regs"] w]
+				puts $file [debug read {VDP regs} 0]
+				close $file
+				set file [open [file join $::output "$::case-exit.vram"] wb]
+				fconfigure $file -translation binary
+				puts -nonewline $file [debug read_block VRAM 6144 960]
+				close $file
+				screenshot -raw [file join $::output "$::case-exit.png"]
+				set file [open [file join $::output "$::case.log"] w]
+				puts $file PASS
+				close $file
+				exit
+			}
+			return
+		}
 		set ::step 0
 		set ::guard_saved 0
 		set ::corridor_saved 0

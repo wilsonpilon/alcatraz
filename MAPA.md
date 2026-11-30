@@ -1,6 +1,6 @@
 # Alcatraz — mapa de salas inicial
 
-Gerado de `docs/alcatraz.asc` por `tools/mapa_alcatraz.py`. É um mapa de referência, não um jogo implementado.
+Gerado de `docs/alcatraz.asc` por `tools/mapa_alcatraz.py`. É a referência do estado inicial do BASIC; as passagens podem mudar conforme ações e condições.
 
 Cada posição da grade BASIC corresponde a uma sala, inclusive corredores vazios. R001 é (PC=0, PL=2), R140 é (13,11) e o início é R079 (8,7). Norte diminui PL; leste aumenta PC. As conexões abaixo são direcionais e representam o estado inicial, antes de qualquer ação.
 

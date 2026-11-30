@@ -5,6 +5,14 @@
 #include "language.h"
 #include "opening.h"
 
+static void exit_to_dos(u8 status)
+{
+	VDP_CommandWait();
+	VDP_SetDefaultPalette();
+	BIOS_InterSlotCall(g_EXPTBL[0], R_INITXT);
+	DOS_Exit(status);
+}
+
 void main(void)
 {
 	DOS_Version version = { 0, 0 };
@@ -16,9 +24,9 @@ void main(void)
 		DOS_Exit(1);
 		return;
 	}
-	if (Sys_GetMSXVersion() < 2)
+	if (Sys_GetMSXVersion() < MSXVER_2)
 	{
-		DOS_StringOutput("ALCATRAZ requer MSX 2+ ou superior.\r\n$");
+		DOS_StringOutput("ALCATRAZ requer MSX 2 ou superior.\r\n$");
 		DOS_Exit(1);
 		return;
 	}
@@ -31,10 +39,10 @@ void main(void)
 	}
 	if (!Language_Select(&language))
 	{
-		BIOS_Exit(0);
+		exit_to_dos(0);
 		return;
 	}
 	if (!Diagnostic_Run(language))
 		return;
-	BIOS_Exit(Opening_Show(language));
+	exit_to_dos(Opening_Show(language));
 }

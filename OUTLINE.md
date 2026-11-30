@@ -53,15 +53,19 @@ repetição e efeitos; não presumir uma época histórica para a narrativa.
 
 ## Plataforma e limitações
 
-Alvo solicitado: MSX 2+ ou superior, DOS 2, mapper principal de 2048 KB,
-PSG e MSX-MUSIC. O original é MSX1, mas esta recriação não
-promete compatibilidade com MSX1 ou MSX2. A RAM é total, não RAM livre
+Alvo solicitado: MSX 2 ou superior, DOS 2, mapper principal de pelo menos
+512 KB, PSG e MSX-MUSIC/FM. O original é MSX1, mas esta recriação não
+promete compatibilidade com MSX1. A RAM é total, não RAM livre
 garantida; a alocação real deverá ser verificada quando houver recursos.
-O diagnóstico atual não garante descobrir FM sem ROM de
-identificação. Dispositivos incompatíveis recebem indicação e não iniciam
-o jogo. O trajeto O3 até a porta cortada em R035 está implementado, incluindo
-o acesso de ida e volta à sala R021 logo além dela; as demais posições
-continuam bloqueadas.
+O diagnóstico atual não garante descobrir FM sem ROM de identificação.
+Dispositivos incompatíveis recebem indicação e não iniciam o jogo. O percurso
+O1–O4, da cela em R079 até a fuga pelo poço em R084, está implementado.
+O5 começou com o desvio da pá/terra até o dinheiro em R140; R093 permanece
+inacessível. As principais armadilhas letais encerram a partida e permitem
+reiniciar; outras ações laterais ainda não foram implementadas. Há um build de
+debug separado que percorre a solução de `RESOLVE.md`, verifica cada resultado
+e sala, pausa em cada sala nova e permite assumir o controle manual com Esc.
+O percurso visual pelo openMSX ainda precisa ser executado.
 
 ## Segmentação proposta
 
@@ -95,10 +99,16 @@ O usuário aprovou a construção gradual do mapa, identificada pelos marcos:
   a porta em R035. **Concluído:** guarda subornável em R092, lanterna em
   R104, serra alimentada na tomada e porta norte cortável em R035. R093, a
   cadeira elétrica, permanece inacessível.
-- **O4 — Resto da fuga:** seguir [RESOLVE.md](https://github.com/wilsonpilon/alcatraz/blob/main/RESOLVE.md) em blocos de
-  quebra-cabeças até o poço e a vitória.
+- **O4 — Fuga completa:** seguir [RESOLVE.md](https://github.com/wilsonpilon/alcatraz/blob/main/RESOLVE.md) até o poço e a vitória.
+  **Concluído:** percurso implementado e testado no modelo em português e
+  inglês; R093 permanece inacessível e as cenas O4 ainda não têm teste
+  automatizado no openMSX.
 - **O5 — Exploração completa:** acrescentar desvios, armadilhas, alternativas
-  e melhorias visuais; verificar a aventura completa.
+  e melhorias visuais; verificar a aventura completa. **Em andamento:** desvio
+  da pá/terra até o dinheiro em R140 implementado; armadilhas fatais e
+  reinício após morte implementados; testes de modelo/mapa e build 6.1
+  passaram. A interface ainda não foi validada no openMSX. Demais interações
+  laterais e revisão visual seguem pendentes.
 
 Cada marco pode ser dividido em blocos menores, preferencialmente de 30 a
 90 minutos, sem garantia de duração. Ao terminar um bloco coerente, validar,
@@ -129,8 +139,8 @@ mostra as 140 posições iniciais e as passagens direcionais como referência,
 com aviso de spoilers.
 
 O projeto parte do BASIC e de documentos locais, mas pretende uma recriação
-gráfica no espírito da edição MSX2 de San Quentin. Solicitados MSX 2+, mapper
-de 2048 KB, DOS 2, PSG, FM obrigatório e SCC opcional; paleta vermelha, azul,
+gráfica no espírito da edição MSX2 de San Quentin. Solicitados MSX 2, mapper
+de 512 KB, DOS 2, PSG e FM obrigatório; paleta vermelha, azul,
 branca e preta; possível blues triste ou heavy metal. Versões seguem X.Y,
 com Y por compilação e nomes de presos de Alcatraz por marco. Conta Copilot
 preferida confirmada: `wilsonpilon`.
@@ -261,3 +271,38 @@ Em R104, a lanterna pode ser obtida. Em R035, a serra conectada à tomada e
 ligada corta a porta norte; R021 permite conferir a passagem e voltar.
 Testes openMSX percorreram e validaram as ações em português e inglês.
 O3 concluído; O4 é o próximo marco.
+
+### O4 — fuga até o poço
+
+Implementada a continuação desde R035 até R084: lanterna e escuridão,
+jornal/fósforos, cobertor/fogo, água/alarme, espelho/feixe, gravador/cães,
+baralho/carcereiro e corda/poço. Os bloqueios só liberam após resolver cada
+ação, e R093 continua bloqueada. Um teste nativo compila o modelo em C e
+percorre a solução completa em português e inglês, incluindo passagens
+bloqueadas antes de resolver os enigmas. Os testes do mapa também foram
+atualizados. O build 6.1 foi recompilado com sucesso após os últimos ajustes
+visuais, sem incrementar a versão. A validação openMSX desta etapa não
+alcançou a tela inicial, portanto não confirma nem reprova a rota O4 na
+interface.
+
+### O5 — desvio da pá e do dinheiro
+
+Iniciado o primeiro desvio opcional citado em `RESOLVE.md`: salas R040, R054,
+R068, R125, R126, R139 e R140 liberadas; a pá em R040 abre a passagem sul de
+R112, permitindo alcançar o dinheiro em R140 como alternativa à troca com o
+presidiário. R093 permanece bloqueada; as outras salas estão acessíveis. O
+teste nativo percorre o desvio nos dois idiomas, verifica a passagem antes e
+depois de cavar e confirma o uso do dinheiro no guarda.
+
+Armadilhas letais agora encerram a partida e mostram uma opção de reinício:
+**S** em português ou **Y** em inglês reinicia; **N** ou **Esc** sai. Foram
+incluídos cadeira elétrica, escuridão, fogo, alarme, feixe, cães, carcereiro,
+poço sem corda, água/bebida contaminada e ações fatais contra pessoas. A
+rota do autoplayer de debug é gerada de `RESOLVE.md` e confere resultado e
+posição após cada comando. O autoplayer agora faz parte do `alcatraz.com`:
+`DEBUG AUTO` lê a rota de `ALCATRAZ.DBG` (gerado pelo build) e Esc transfere o
+estado atual ao controle manual; `DEBUG MAPA` mostra o mapa completo e
+Tab/`MAPA` o minimapa de salas visitadas (validados no openMSX). Para caber no
+TPA do MSX-DOS 2 (topo 0xDB06) buffers foram compartilhados e a abertura usa
+a fonte Sample6. Outras interações
+laterais, o pátio e a revisão visual geral também seguem pendentes.

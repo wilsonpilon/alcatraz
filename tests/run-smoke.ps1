@@ -20,9 +20,11 @@ try {
 }
 
 $cases = @(
-    @{Name="compatible"; Machine="Panasonic_FS-A1WX"; Ram="ram2mb"; Mapper="1"; Fm="1"},
-    @{Name="lowram"; Machine="Panasonic_FS-A1WX"; Ram="ram1mb"; Mapper="0"; Fm="1"},
-    @{Name="nofm"; Machine="Panasonic_FS-A1FX"; Ram="ram2mb"; Mapper="1"; Fm="0"},
+    @{Name="compatible"; Machine="Panasonic_FS-A1WX"; Ram="ram512k"; Mapper="1"; Fm="1"},
+    @{Name="msx2-128k"; Machine="Philips_NMS_8245"; Ram=""; Mapper="0"; Fm="0"},
+    @{Name="msx2-512k"; Machine="Philips_NMS_8245"; Ram="ram512k"; Mapper="1"; Fm="0"},
+    @{Name="1mb"; Machine="Panasonic_FS-A1WX"; Ram="ram1mb"; Mapper="1"; Fm="1"},
+    @{Name="nofm"; Machine="Panasonic_FS-A1FX"; Ram="ram512k"; Mapper="1"; Fm="0"},
     @{Name="4mb"; Machine="Panasonic_FS-A1WX"; Ram="ram4mb"; Mapper="1"; Fm="1"}
 )
 foreach ($case in $cases) {
@@ -31,8 +33,9 @@ foreach ($case in $cases) {
     $env:ALCATRAZ_TEST_FM = $case.Fm
     $log = Join-Path $out "$($case.Name).log"
     if (Test-Path $log) { Remove-Item $log }
-    $arguments = @("-machine", $case.Machine, "-ext", "slotexpander", "-ext", "msxdos2",
-        "-ext", $case.Ram, "-diska", "`"$(Join-Path $out 'smoke.dsk')`"",
+    $arguments = @("-machine", $case.Machine, "-ext", "slotexpander", "-ext", "msxdos2")
+    if ($case.Ram) { $arguments += @("-ext", $case.Ram) }
+    $arguments += @("-diska", "`"$(Join-Path $out 'smoke.dsk')`"",
         "-script", "`"$(Join-Path $PSScriptRoot 'smoke.tcl')`"")
     $process = Start-Process $OpenMSX -ArgumentList $arguments -PassThru
     if (!$process.WaitForExit(90000)) {

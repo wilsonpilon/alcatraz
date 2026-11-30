@@ -5,12 +5,13 @@
 #include "opening_shots.h"
 #include "title_logo.h"
 #include "game.h"
-#include "font/font_mgl_std1.h"
 #include "../out/opening_palette.h"
 
 extern const u8 g_Font_MGL_Sample6[];
 
-static u8 g_Buffer[1024];
+extern u8 g_Scratch[];
+#define g_Buffer g_Scratch
+#define BUFFER_SIZE 1024
 
 bool LoadSC5(const c8* filename)
 {
@@ -28,7 +29,7 @@ bool LoadSC5(const c8* filename)
 
 	while (remaining)
 	{
-		u16 count = remaining > sizeof(g_Buffer) ? sizeof(g_Buffer) : remaining;
+		u16 count = remaining > BUFFER_SIZE ? BUFFER_SIZE : remaining;
 		if (DOS_FRead(handle, g_Buffer, count) != count)
 			goto done;
 		VDP_WriteVRAM_128K(g_Buffer, vramAddr, 0, count);
@@ -67,7 +68,7 @@ static bool show_title(Language language)
 {
 	if (!TitleLogo_Draw(OPENING_BLACK, OPENING_ACCENT))
 		return FALSE;
-	Print_SetBitmapFont(g_Font_MGL_Std1);
+	Print_SetBitmapFont(g_Font_MGL_Sample6);
 	Print_SetMode(PRINT_MODE_BITMAP_TRANS);
 	title_text(language == LANGUAGE_ENGLISH ? 44 : 41, 20,
 		language == LANGUAGE_ENGLISH ? "Program by Wilson F. Martins" : "Programa de Wilson F. Martins");

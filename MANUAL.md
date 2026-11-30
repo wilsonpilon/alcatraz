@@ -1,8 +1,10 @@
 # Alcatraz: A Fuga Impossível — manual
 
-**Manual em construção.** Os setores O1–O3 estão implementados: do início
-em R079 até a porta cortada em R035, com comandos e inventário bilíngues.
-O restante da fuga e a música ainda não foram implementados.
+**Manual em construção.** Os setores O1–O4 estão implementados: de R079
+até a fuga pelo poço em R084, com comandos e inventário bilíngues. O desvio
+O5 da pá e do dinheiro também está implementado. Armadilhas letais encerram
+a partida e oferecem reinício; exploração alternativa adicional, salvamento
+e música ainda não foram implementados.
 
 ## A aventura
 
@@ -13,9 +15,9 @@ inventário ilustrados, preservando a exploração e os quebra-cabeças.
 
 ## Requisitos
 
-- MSX 2+ ou superior.
+- MSX 2 ou superior.
 - MSX-DOS 2.
-- Mapper principal com pelo menos 2048 KB no total.
+- Mapper principal com pelo menos 512 KB no total.
 - PSG e MSX-MUSIC/FM.
 
 A detecção de FM identifica a ROM MSX-MUSIC e pode não reconhecer todas as
@@ -23,7 +25,8 @@ placas. Ainda não há certificação em hardware real.
 
 ## Como iniciar a versão atual
 
-No MSX-DOS 2, coloque `ALCATRAZ.COM` e `ALCATRAZ.SC5` no diretório atual e
+No MSX-DOS 2, coloque `ALCATRAZ.COM`, `ALCATRAZ.SC5` (e, opcionalmente,
+`ALCATRAZ.DBG`, usado só pelo comando oculto `DEBUG AUTO`) no diretório atual e
 execute:
 
 ```text
@@ -60,8 +63,24 @@ chave e siga O, O até R064. De R064, siga L, L, N, N, N para chegar à serra
 em R024. Continue S, S, O, O, O, S, S, S, L até o guarda em R092; dê-lhe
 dinheiro e siga S, O, O até R104 para pegar a lanterna. Volte por L, L, N,
 O, N, N, N, N até R035. Conecte e ligue a serra, corte a porta e siga N
-para R021; S retorna a R035. A passagem para a cadeira elétrica em R093 e
-as demais áreas continuam bloqueadas ou ainda não implementadas.
+para R021; S retorna a R035. Continue pelo percurso O4, seguindo as direções
+de [RESOLVE.md](RESOLVE.md): acenda a lanterna em R023, abra a porta de
+jornal em R116, apague o fogo em R102, desative o alarme em R048 e desvie o
+feixe em R006. Use o gravador para passar pelos cães em R136, dê o baralho
+ao carcereiro em R012 e prenda a corda ao poço em R084. A cadeira elétrica
+em R093 permanece inacessível. As demais salas estão acessíveis, mas algumas
+ações e perigos laterais ainda estão em desenvolvimento.
+
+Como desvio O5, pegue a pá em R040 e leve-a a R112. Use `CAVE TERRA PA`
+para abrir a passagem ao sul; depois siga S, O, S, L até R140 para pegar
+dinheiro. Esse dinheiro serve como alternativa à troca com o presidiário
+para subornar o guarda em R092.
+
+Armadilhas letais encerram a partida. Na tela de morte, pressione **S** em
+português ou **Y** em inglês para reiniciar; **N** ou **Esc** sai para o DOS.
+Entrar na escuridão sem lanterna, tocar no fogo, disparar o alarme ou o feixe,
+enfrentar os cães ou o carcereiro, cair no poço sem corda, beber a água ou a
+bebida, e certas ações contra pessoas podem ser fatais.
 
 | Português | English | Ação |
 |---|---|---|
@@ -72,6 +91,8 @@ as demais áreas continuam bloqueadas ou ainda não implementadas.
 | `SOLTE LENCOL` | `LEAVE SHEET` | Deixar o lençol na cela. |
 | `RASGUE LENCOL` ou `CORTE LENCOL` | `TEAR SHEET` ou `CUT SHEET` | Transformar o lençol em tiras. |
 | `AMARRE TIRAS` | `TIE STRIPES` | Transformar as tiras em uma corda. |
+| `PEGUE CORDA` | `TAKE ROPE` | Recuperar a corda se ela foi deixada em uma sala. |
+| `SOLTE CORDA` | `LEAVE ROPE` | Deixar a corda na sala atual. |
 | `PECA COMIDA GUARDA` | `ASK FOOD OFFICER` | Pedir comida ao guarda em R078. |
 | `AMARRE CORDA GRADES` | `TIE ROPE BARS` | Amarrar a corda às grades. |
 | `JOGUE CORDA` | `THROW ROPE` | Jogar a corda para fora das grades. |
@@ -80,19 +101,48 @@ as demais áreas continuam bloqueadas ou ainda não implementadas.
 | `PEGUE COBERTOR` | `TAKE BLANKET` | Pegar o cobertor em R064. |
 | `DE COMIDA PRESIDIARIO` | `GIVE FOOD PRISONER` | Trocar comida por dinheiro em R064. |
 | `PEGUE SERRA` | `TAKE SAW` | Pegar a serra em R024. |
+| `PEGUE PA` | `TAKE SHOVEL` | Pegar a pá em R040. |
+| `CAVE TERRA PA` | `DIG EARTH SHOVEL` | Abrir a passagem sul de R112. |
 | `DE DINHEIRO GUARDA` | `GIVE MONEY OFFICER` | Subornar o guarda em R092 e liberar a passagem sul. |
 | `PEGUE LANTERNA` | `TAKE FLASHLIGHT` | Pegar a lanterna em R104. |
 | `COLOQUE SERRA TOMADA` | `PUT SAW OUTLET` | Preparar a serra na tomada em R035. |
 | `LIGUE SERRA` | `TURN ON SAW` | Ligar a serra conectada em R035. |
 | `CORTE PORTA SERRA` | `CUT DOOR SAW` | Cortar a porta norte em R035. |
 | `SOLTE SERRA` | `LEAVE SAW` | Deixar a serra em R035 após cortar a porta. |
+| `PEGUE PILHA` | `TAKE BATTERY` | Pegar a pilha em R023. |
+| `PEGUE BARALHO` | `TAKE CARDS` | Pegar o baralho em R023. |
+| `SOLTE BARALHO` | `LEAVE CARDS` | Abrir espaço no inventário em R132. |
+| `PEGUE FOSFOROS` | `TAKE MATCHES` | Pegar os fósforos em R108. |
+| `PEGUE JORNAL` | `TAKE NEWSPAPER` | Pegar o jornal em R132. |
+| `COLOQUE PILHA LANTERNA` | `PUT BATTERY FLASHLIGHT` | Instalar a pilha na lanterna. |
+| `LIGUE LANTERNA` | `TURN ON FLASHLIGHT` | Acender a lanterna antes de cruzar a escuridão. |
+| `COLOQUE JORNAL PORTA` | `PUT NEWSPAPER DOOR` | Colocar o jornal sob a porta em R116. |
+| `QUEIME JORNAL FOSFOROS` | `BURN NEWSPAPER MATCHES` | Queimar o jornal e abrir a passagem. |
+| `SOLTE FOSFOROS` | `LEAVE MATCHES` | Deixar os fósforos em R116. |
+| `TIRE PILHA LANTERNA` | `REMOVE BATTERY FLASHLIGHT` | Recuperar a pilha em R116 para o gravador. |
+| `SOLTE LANTERNA` | `LEAVE FLASHLIGHT` | Deixar a lanterna após remover a pilha. |
+| `COLOQUE COBERTOR FOGO` | `PUT BLANKET FIRE` | Apagar o fogo em R102 com o cobertor. |
+| `PEGUE AGUA` | `TAKE WATER` | Pegar água em R127. |
+| `COLOQUE AGUA ALARME` | `PUT WATER ALARM` | Desativar o alarme em R048. |
+| `PEGUE ESPELHO` | `TAKE MIRROR` | Pegar o espelho em R120. |
+| `COLOQUE ESPELHO LUZ` | `PUT MIRROR LIGHT` | Desviar o feixe de luz em R006. |
+| `PEGUE FITA` | `TAKE TAPE` | Pegar a fita em R057. |
+| `PEGUE GRAVADOR` | `TAKE RECORDER` | Pegar o gravador em R031. |
+| `COLOQUE PILHA GRAVADOR` | `PUT BATTERY RECORDER` | Instalar a pilha recuperada no gravador. |
+| `COLOQUE FITA GRAVADOR` | `PUT TAPE RECORDER` | Instalar a fita no gravador. |
+| `LIGUE GRAVADOR` | `TURN ON RECORDER` | Fazer os cães dormirem em R136. |
+| `DE BARALHO CARCEREIRO` | `GIVE CARDS JAILOR` | Distrair o carcereiro em R012. |
+| `COLOQUE CORDA POCO` | `PUT ROPE WELL` | Prender a corda ao poço em R084. |
+| `ENTRE POCO` | `GO INTO WELL` | Escapar pelo poço com a corda presa; entrar sem corda é fatal. |
 
 Também é possível pegar, soltar e examinar `TIRAS`/`STRIPES` e
 `CORDA`/`ROPE`, `COMIDA`/`FOOD` e `CHAVE`/`KEYS`. Objetos deixados
 permanecem na sala em que foram soltos. Em inglês, as direções são **N, S, E, W** ou
-`NORTH`, `SOUTH`, `EAST`, `WEST`. Os demais comandos e quebra-cabeças
-ainda não estão disponíveis. O segundo portão em R066 também exige a chave.
-Em R092, a saída leste continua indisponível: ela leva à cadeira elétrica.
+`NORTH`, `SOUTH`, `EAST`, `WEST`. O limite do inventário é de seis objetos:
+solte o baralho em R132 para abrir espaço e recupere-o depois. Retire a pilha
+da lanterna antes de deixá-la; ela será usada no gravador. O segundo portão
+em R066 exige a chave. Em R092, a saída leste continua indisponível: leva à
+cadeira elétrica.
 
 Como na listagem BASIC, amarrar a corda às grades confirma a ação sem
 retirá-la do inventário nem ser obrigatório para jogá-la.
@@ -101,13 +151,14 @@ retirá-la do inventário nem ser obrigatório para jogá-la.
 
 O original usa comandos textuais em português ou inglês, conforme a listagem.
 Na versão portuguesa, exemplos incluem `PEGUE LENCOL`, `EXAMINE CAMA` e
-`ABRA GRADES CHAVE`. Essas ações já funcionam nas posições implementadas,
-conforme a tabela acima; os demais quebra-cabeças ainda estão incompletos.
+`ABRA GRADES CHAVE`. No remake, as ações da tabela funcionam nas salas
+implementadas.
 
 No BASIC original, objetos podem ser carregados e deixados em uma posição para
 serem encontrados depois; o limite original é de seis objetos carregados.
-No remake atual, objetos podem ser deixados e recuperados nas posições
-implementadas; o inventário e as demais regras ainda estão incompletos.
+O remake aplica o mesmo limite e permite deixar e recuperar objetos nas salas
+implementadas. Os desvios e quebra-cabeças fora do percurso O1–O4 permanecem
+em desenvolvimento.
 
 ## Mapa e dicas
 
@@ -118,8 +169,9 @@ destino fatal, não uma sala normalmente alcançável.
 
 Para consultar condições e saídas por sala, veja o [mapa de salas](https://github.com/wilsonpilon/alcatraz/blob/main/MAPA.md). A
 [solução de referência](https://github.com/wilsonpilon/alcatraz/blob/main/RESOLVE.md) revela o percurso: foi validado na
-listagem BASIC em inglês; os setores O1–O3 até R035 foram testados no
-remake em português e inglês. O restante ainda não foi validado nele. A [referência do original](REFERENCIA_ORIGINAL.md)
+listagem BASIC em inglês; o modelo do remake percorre O1–O4 até R084 em
+português e inglês. O teste openMSX existente cobre a interface até R035.
+A [referência do original](REFERENCIA_ORIGINAL.md)
 detalha os comandos, objetos e regras pesquisados.
 O mapa e a solução são temporários e não acompanham o ZIP de release.
 

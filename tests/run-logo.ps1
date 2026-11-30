@@ -1,4 +1,7 @@
-param([string]$OpenMSX = "openmsx.exe")
+param(
+    [string]$OpenMSX = "openmsx.exe",
+    [string]$Machine = "Panasonic_FS-A1WX"
+)
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
 $out = Join-Path $root "out"
@@ -34,8 +37,8 @@ foreach ($case in @("basic", "logo")) {
         if (Test-Path $file) { Remove-Item $file }
     }
     $script = if ($case -eq "basic") { "basic-oracle.tcl" } else { "logo.tcl" }
-    $arguments = @("-machine", "Panasonic_FS-A1WX", "-ext", "slotexpander", "-ext", "msxdos2",
-        "-ext", "ram2mb", "-diska", "`"$(Join-Path $work "$case.dsk")`"",
+    $arguments = @("-machine", $Machine, "-ext", "slotexpander", "-ext", "msxdos2",
+        "-ext", "ram512k", "-diska", "`"$(Join-Path $work "$case.dsk")`"",
         "-script", "`"$(Join-Path $PSScriptRoot $script)`"")
     $process = Start-Process $OpenMSX -ArgumentList $arguments -PassThru
     if (!$process.WaitForExit(90000)) {

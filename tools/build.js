@@ -71,6 +71,13 @@ fs.writeFileSync(path.join(out, "opening_palette.h"),
 fs.writeFileSync(screen, data.subarray(0, pixelsEnd));
 const number = `${next.major}.${next.build}`;
 fs.writeFileSync(path.join(out, "build_version.h"), `#define ALCATRAZ_VERSION "${number}"\n`);
+const route = path.join(out, "ALCATRAZ.DBG");
+const generator = spawnSync("python", ["tools/generate_debug_route.py", route],
+    { cwd: root, stdio: "inherit" });
+if (generator.error || generator.status !== 0 || !fs.existsSync(route)) {
+    console.error(`Falha ao gerar a rota de debug: ${generator.error || generator.status}`);
+    process.exit(1);
+}
 const result = spawnSync(process.execPath, [builder], { cwd: root, stdio: "inherit" });
 if (result.error || result.status !== 0 || !fs.existsSync(binary)) {
     console.error(`Falha na compilacao: ${result.error || result.status}`);

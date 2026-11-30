@@ -1,10 +1,10 @@
 # Alcatraz — solução de referência
 
-Percurso proposto a partir do roteiro fornecido (Luiz Fernando Fiacadori), do roteiro de Alex Dijkstra e da listagem portuguesa. As direções foram calculadas sobre os códigos de [MAPA.md](MAPA.md), com as alterações e condições relevantes indicadas abaixo. Uma reprodução automatizada no openMSX alcançou a vitória no BASIC original em inglês (`docs/alcatraz.bas`), usando a tradução dos comandos; isso não testa todas as ações. O trajeto O3 até R035 também foi testado no remake em português e inglês.
+Percurso proposto a partir do roteiro fornecido (Luiz Fernando Fiacadori), do roteiro de Alex Dijkstra e da listagem portuguesa. As direções foram calculadas sobre os códigos de [MAPA.md](MAPA.md), com as alterações e condições relevantes indicadas abaixo. Uma reprodução automatizada no openMSX alcançou a vitória no BASIC original em inglês (`docs/alcatraz.bas`), usando a tradução dos comandos; isso não testa todas as ações. O percurso O1–O4 do remake também passa no teste do modelo em português e inglês; o teste openMSX de interface cobre até R035.
 
-**Spoilers — referência temporária de desenvolvimento.** No remake, as salas e ações do percurso até R035 estão implementadas. O restante do percurso descreve o original e ainda precisa ser implementado e validado no remake.
+**Spoilers — referência temporária de desenvolvimento.** As salas e ações necessárias ao percurso até R084 estão implementadas no remake. O roteiro completo é testado no modelo em ambos os idiomas; as cenas O4 ainda não têm percurso automatizado no openMSX.
 
-Cada direção leva a uma sala; não pule as posições intermediárias. Para repetir o teste: `python tests/run_original_route.py --openmsx caminho\openmsx.exe`.
+Cada direção leva a uma sala; não pule as posições intermediárias. Para repetir o teste: `python tests/run_original_route.py --openmsx caminho\openmsx.exe`. Para testar o modelo do remake: `python -m unittest tests.test_game_model`.
 
 ## 1. R079
 
@@ -175,4 +175,4 @@ Deslocamento: L → L → S → S → S → S → S.
 - `COLOQUE CORDA POCO`
 - `ENTRE POCO`
 
-A entrada no poço com a corda colocada leva à vitória. A pá, a terra, o dinheiro atrás dela e a roupa não são necessários neste percurso; podem ser explorados separadamente.
+A entrada no poço com a corda colocada leva à vitória. Rota alternativa de dinheiro: pegue a pá em R040, cave a terra em R112 e siga S, O, S, L até R140. O dinheiro pode substituir a troca com o presidiário para pagar o guarda em R092. A roupa e outros objetos laterais ainda podem ser explorados separadamente.

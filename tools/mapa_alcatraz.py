@@ -131,7 +131,8 @@ def render_map(rooms, objects):
         "# Alcatraz — mapa de salas inicial",
         "",
         "Gerado de `docs/alcatraz.asc` por `tools/mapa_alcatraz.py`. "
-        "É um mapa de referência, não um jogo implementado.",
+        "É a referência do estado inicial do BASIC; as passagens podem "
+        "mudar conforme ações e condições.",
         "",
         "Cada posição da grade BASIC corresponde a uma sala, inclusive corredores "
         "vazios. R001 é (PC=0, PL=2), R140 é (13,11) e o início é R079 (8,7). "
@@ -328,7 +329,8 @@ def render_reference(lines, objects, verbs, actions):
         "atravessar a escuridão. O gravador precisa de pilha e fita e deve "
         "estar tocando e carregado ao atravessar os cães. O carcereiro aceita "
         "baralho; a corda no poço permite a fuga. A pá abre a passagem "
-        "bloqueada por terra, sem ser necessária ao percurso validado.",
+        "bloqueada por terra e dá acesso ao dinheiro em R140, como rota "
+        "alternativa para obter o suborno.",
         "- Casos a decidir na adaptação: `PECA` e `DE` têm exceção de "
         "visibilidade (linha 1520), e alguns casos especiais não verificam "
         "explicitamente se o objeto está carregado antes de transferi-lo "
@@ -396,17 +398,20 @@ def render_route(rooms, objects):
         "com as alterações e condições relevantes indicadas abaixo. "
         "Uma reprodução automatizada no openMSX alcançou a vitória no BASIC "
         "original em inglês (`docs/alcatraz.bas`), usando a tradução dos "
-        "comandos; isso não testa todas as ações. O trajeto O3 até R035 "
-        "também foi testado no remake em português e inglês.",
+        "comandos; isso não testa todas as ações. O percurso O1–O4 do "
+        "remake também passa no teste do modelo em português e inglês; "
+        "o teste openMSX de interface cobre até R035.",
         "",
         "**Spoilers — referência temporária de desenvolvimento.** "
-        "No remake, as salas e ações do percurso até R035 estão implementadas. "
-        "O restante do percurso descreve o original e ainda precisa ser "
-        "implementado e validado no remake.",
+        "As salas e ações necessárias ao percurso até R084 estão "
+        "implementadas no remake. O roteiro completo é testado no modelo "
+        "em ambos os idiomas; as cenas O4 ainda não têm percurso automatizado "
+        "no openMSX.",
         "",
         "Cada direção leva a uma sala; não pule as posições intermediárias. "
         "Para repetir o teste: `python tests/run_original_route.py "
-        "--openmsx caminho\\openmsx.exe`.",
+        "--openmsx caminho\\openmsx.exe`. Para testar o modelo do remake: "
+        "`python -m unittest tests.test_game_model`.",
         "",
     ]
 
@@ -556,8 +561,10 @@ def render_route(rooms, objects):
     use("CORDA", room)
     out.extend([
         "A entrada no poço com a corda colocada leva à vitória. "
-        "A pá, a terra, o dinheiro atrás dela e a roupa não são necessários "
-        "neste percurso; podem ser explorados separadamente.",
+        "Rota alternativa de dinheiro: pegue a pá em R040, cave a terra em "
+        "R112 e siga S, O, S, L até R140. O dinheiro pode substituir a troca "
+        "com o presidiário para pagar o guarda em R092. A roupa e outros "
+        "objetos laterais ainda podem ser explorados separadamente.",
         "",
     ])
     return "\n".join(out)

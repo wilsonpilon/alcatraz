@@ -1,14 +1,32 @@
 #include "msxgl.h"
 #include "disprosoft.h"
-#include "font/font_bios_latin.h"
 
+#define BUFFER_Y_START 64
+#define BUFFER_HEIGHT 64
+#define PATTERN_SIZE 2048
+#define COLOR_SIZE (PATTERN_SIZE / 4)
 #define TABLE_SIZE 6144
-#define PAINT_STACK_SIZE 128
+#define PAINT_STACK_SIZE 255
 
-static u8 patterns[TABLE_SIZE];
-static u8 colors[TABLE_SIZE];
-static u8 paint_x[PAINT_STACK_SIZE];
+u8 g_Scratch[PATTERN_SIZE];
+static u8 colors[COLOR_SIZE];
+static u8 paint_x[256];
 static u8 paint_y[PAINT_STACK_SIZE];
+
+/* Glifos de "APRESENTA" (indices 1..7: A P R E S N T); indice 0 nao usado. */
+static const u8 g_apresenta_font[] = {
+	0, 0, 0, 0, 0, 0, 0, 0,
+	0x20, 0x50, 0x88, 0x88, 0xF8, 0x88, 0x88, 0x00,
+	0xF0, 0x88, 0x88, 0xF0, 0x80, 0x80, 0x80, 0x00,
+	0xF0, 0x88, 0x88, 0xF0, 0xA0, 0x90, 0x88, 0x00,
+	0xF8, 0x80, 0x80, 0xF0, 0x80, 0x80, 0xF8, 0x00,
+	0x70, 0x88, 0x80, 0x70, 0x08, 0x88, 0x70, 0x00,
+	0x88, 0xC8, 0xC8, 0xA8, 0x98, 0x98, 0x88, 0x00,
+	0xF8, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x00,
+};
+
+/* The logo and its caption fit within screen lines 64-127. */
+static const u8 color_palette[4] = {2, 7, 13, 11};
 
 /* sin(a) * 256, from 0 to PI/2 in 16 steps. */
 static const u16 sine[17] = {
@@ -18,6 +36,7 @@ static const u16 sine[17] = {
 
 static u16 address(u8 x, u8 y)
 {
+	y -= BUFFER_Y_START;
 	return ((u16)(y & 0xF8) << 5) + (x & 0xF8) + (y & 7);
 }
 
@@ -25,23 +44,34 @@ static void pixel(i16 x, i16 y, u8 color)
 {
 	u16 pos;
 	u8 mask;
-	if (x < 0 || x >= 256 || y < 0 || y >= 192)
+	if (x < 0 || x >= 256 || y < BUFFER_Y_START ||
+		y >= BUFFER_Y_START + BUFFER_HEIGHT || y >= 192)
 		return;
 	pos = address((u8)x, (u8)y);
 	mask = 0x80 >> (x & 7);
 	if (color == 1)
-		patterns[pos] &= ~mask;
+		g_Scratch[pos] &= ~mask;
 	else
 	{
-		colors[pos] = (color << 4) | 1;
-		patterns[pos] |= mask;
+		g_Scratch[pos] |= mask;
+		{
+			u8 shift = (pos & 3) << 1;
+			u16 color_pos = pos >> 2;
+			u8 index = color == 2 ? 0 : color == 7 ? 1 : color == 13 ? 2 : 3;
+			colors[color_pos] = (colors[color_pos] & ~(3 << shift)) | (index << shift);
+		}
 	}
 }
 
 static u8 point(u8 x, u8 y)
 {
-	u16 pos = address(x, y);
-	return (patterns[pos] & (0x80 >> (x & 7))) ? colors[pos] >> 4 : colors[pos] & 15;
+	u16 pos;
+	if (y < BUFFER_Y_START || y >= BUFFER_Y_START + BUFFER_HEIGHT)
+		return 0;
+	pos = address(x, y);
+	if (g_Scratch[pos] & (0x80 >> (x & 7)))
+		return color_palette[(colors[pos >> 2] >> ((pos & 3) << 1)) & 3];
+	return 1;
 }
 
 static void line(i16 x0, i16 y0, i16 x1, i16 y1, u8 color)
@@ -123,7 +153,8 @@ static bool paint(u8 seed_x, u8 seed_y, u8 color)
 		right = x;
 		while (left > 0 && point((u8)(left - 1), y) != color) --left;
 		while (right < 255 && point((u8)(right + 1), y) != color) ++right;
-		if (left == 0 || right == 255 || y == 0 || y == 191)
+		if (left == 0 || right == 255 || y <= BUFFER_Y_START ||
+			y >= BUFFER_Y_START + BUFFER_HEIGHT - 1)
 			return FALSE;
 		for (x = left; x <= right; ++x)
 			pixel(x, y, color);
@@ -199,24 +230,22 @@ bool Disprosoft_Show(void)
 {
 	u16 i;
 	u8 frames;
-	static u8 names[256];
-	const c8* text = "APRESENTA";
+	const c8* text = "\x01\x02\x03\x04\x05\x04\x06\x07\x01";
 	u16 x = 150;
 	VDP_SetMode(VDP_MODE_SCREEN2);
 	VDP_EnableDisplay(FALSE);
 	VDP_SetDefaultPalette();
 	VDP_SetColor(1);
 	VDP_DisableSprite();
-	for (i = 0; i < TABLE_SIZE; ++i)
-	{
-		patterns[i] = 0;
-		colors[i] = 0xF1;
-	}
+	for (i = 0; i < PATTERN_SIZE; ++i)
+		g_Scratch[i] = 0;
+	for (i = 0; i < COLOR_SIZE; ++i)
+		colors[i] = 0;
 	if (!draw_logo())
 		return FALSE;
 	while (*text)
 	{
-		const u8* glyph = g_Font_BIOS_EU + 4 + ((u16)(u8)*text++ << 3);
+		const u8* glyph = g_apresenta_font + (u8)*text++ * 8;
 		u8 row;
 		for (row = 0; row < 8; ++row)
 		{
@@ -228,12 +257,20 @@ bool Disprosoft_Show(void)
 		x += 8;
 	}
 	for (i = 0; i < 256; ++i)
-		names[i] = (u8)i;
-	VDP_WriteVRAM_16K(names, VDP_G2_ADDR_NT, 256);
-	VDP_WriteVRAM_16K(names, VDP_G2_ADDR_NT + 256, 256);
-	VDP_WriteVRAM_16K(names, VDP_G2_ADDR_NT + 512, 256);
-	VDP_WriteVRAM_16K(patterns, VDP_G2_ADDR_PT, TABLE_SIZE);
-	VDP_WriteVRAM_16K(colors, VDP_G2_ADDR_CT, TABLE_SIZE);
+		paint_x[i] = (u8)i;
+	VDP_WriteVRAM_16K(paint_x, VDP_G2_ADDR_NT, 256);
+	VDP_WriteVRAM_16K(paint_x, VDP_G2_ADDR_NT + 256, 256);
+	VDP_WriteVRAM_16K(paint_x, VDP_G2_ADDR_NT + 512, 256);
+	VDP_FillVRAM_16K(0, VDP_G2_ADDR_PT, TABLE_SIZE);
+	VDP_FillVRAM_16K(0xF1, VDP_G2_ADDR_CT, TABLE_SIZE);
+	VDP_WriteVRAM_16K(g_Scratch, VDP_G2_ADDR_PT + 0x0800, PATTERN_SIZE);
+	for (i = 0; i < PATTERN_SIZE; ++i)
+	{
+		u8 index = (colors[i >> 2] >> ((i & 3) << 1)) & 3;
+		paint_x[i & 255] = (color_palette[index] << 4) | 1;
+		if ((i & 255) == 255)
+			VDP_WriteVRAM_16K(paint_x, VDP_G2_ADDR_CT + 0x0800 + i - 255, 256);
+	}
 	VDP_EnableDisplay(TRUE);
 	for (frames = 0; frames < 150; ++frames)
 		Halt();

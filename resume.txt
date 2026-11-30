@@ -1,5 +1,5 @@
 ALCATRAZ — REGISTRO VIVO
-Atualizado: 2026-11-28
+Atualizado: 2026-11-29
 
 CONVERSA E OBJETIVO
 Recriar o adventure MSX-BASIC de Wilson Fazzio Martins como salas
@@ -10,7 +10,7 @@ Paleta vermelha, azul, branca e preta; musica original possivelmente blues
 triste ou heavy metal. A epoca da historia permanece em aberto.
 
 REQUISITOS
-MSX 2+ ou superior; MSX-DOS 2; mapper principal de pelo menos 2048 KB;
+MSX 2 ou superior; MSX-DOS 2; mapper principal de pelo menos 512 KB;
 PSG; MSX-MUSIC/FM obrigatorio. Escolha inicial: SCREEN 5.
 Versao X.Y: Y aumenta em cada build oficial bem-sucedido; novo marco X
 inicia em Y=1. Cada marco recebe nome de preso de Alcatraz.
@@ -22,8 +22,10 @@ FEITO NA FUNDACAO
 - Build SDCC/MSXgl e contador de compilacoes; documentacao inicial.
 - O build com a revisao publica MSXgl 1cef53f497796635db4e09feeb26c0da3199f6ab
   produziu o mesmo SHA-256 do build local.
-- Emulador: 2 MB e 4 MB aceitos; 1 MB e ausencia de FM indicados como
-  falha; MSX2 e DOS1 rejeitados com mensagem textual.
+- Diagnostico original: 2 MB e 4 MB aceitos; 1 MB e ausencia de FM
+  indicados como falha; MSX2 e DOS1 rejeitados com mensagem textual. O
+  requisito de memoria foi posteriormente reduzido para 512 KB e o de
+  versao para MSX 2.
 - Imagem de abertura: build converte a arte fornecida para SC5 e gera sua
   paleta; diagnostico compatível permite avancar com Enter. Falhas de
   arquivo sao informadas e Esc retorna ao DOS.
@@ -105,10 +107,42 @@ FEITO NA FUNDACAO
 - Testes openMSX percorrem todo o caminho O3 em portugues e ingles, incluindo
   saida de R092 bloqueada antes do suborno, retirada da lanterna, estados da
   serra, corte da porta e ida/volta por R021.
+- Versao 6.1 / O4: fuga completa implementada de R035 ate R084. A rota usa
+  lanterna, jornal/fosforos, cobertor/fogo, agua/alarme, espelho/feixe,
+  gravador/caes, baralho/carcereiro e corda/poco; R093 continua bloqueada.
+- Teste nativo percorre a solucao completa do RESOLVE.md em portugues e
+  ingles, incluindo bloqueios anteriores a resolver os enigmas; teste do
+  mapa: 7 casos passaram. Build 6.1 recompilado com sucesso apos os ultimos
+  ajustes visuais, sem incrementar version.json.
+- openMSX nao alcancou a tela inicial durante a ultima validacao; a rota O4
+  ainda nao foi exercitada na interface. Nao ha evidencia de que a falha de
+  inicializacao seja causada pelas alteracoes O4.
+- O5 iniciado: rota alternativa da pa em R040 a terra em R112 e ao dinheiro
+  em R140 implementada; permite obter o suborno sem trocar comida no R064.
+  R093 segue bloqueada. Armadilhas letais encerram a partida e oferecem
+  reinicio: S em portugues, Y em ingles; N ou Esc sai. Efeitos cobrem
+  cadeira eletrica, escuridao, fogo, alarme, feixe, caes, carcereiro, poco
+  sem corda, agua/bebida e acoes fatais contra pessoas. Os 8 testes nativos
+  de modelo/mapa e o build 6.1 passaram; validacao da interface no openMSX e
+  outras interacoes laterais ainda pendentes.
+- Debug integrado ao alcatraz.com (build-debug removido): rota em
+  ALCATRAZ.DBG; DEBUG MAPA = mapa completo; Tab/MAPA = minimapa. Binario
+  encolhido para caber no TPA (buffers compartilhados, fonte Sample6 na
+  abertura). Antes: DEBUG AUTO
+  percorre RESOLVE.md, verifica resultado e sala a cada comando e pausa ao
+  entrar em cada sala nova; Esc entrega o estado atual ao controle manual.
+  Builds normal e debug compilam; ainda falta executar o autoplayer no openMSX.
+- 2026-11-29 — Requisitos alterados para MSX 2, DOS 2, mapper de 512 KB,
+  PSG e FM. Builds normal e debug passaram; a abertura passou no Philips
+  NMS 8245 com ram512k. O smoke ainda nao chega ao diagnostico: a tela de
+  selecao de idioma fica preta, pendencia de inicializacao ja conhecida.
+  smoke.dsk foi atualizado com os executaveis normal e debug; AUTOEXEC inicia
+  ALCDBG.
 
 LIMITACOES
-- O jogo implementa os setores O1-O3 ate a porta cortada em R035; a fuga
-  restante, salvamento e musica continuam pendentes.
+- Percurso O1-O4 ate R084, desvio da pa/terra ate R140 e resultados fatais
+  com reinicio implementados. R093, outras interacoes laterais, salvamento e
+  musica continuam pendentes; a interface O4/O5 nao foi validada no openMSX.
 - Sem teste em hardware real; deteccao FM limitada a ROM MSX-MUSIC.
 - Referencias em docs foram incluidas temporariamente, com autorizacao
   informada pelo usuario; licencas serao normalizadas conforme necessario.
@@ -123,8 +157,10 @@ O1: Base das 140 posicoes e passagens direcionais; manter jogaveis somente
 O2: Primeiro setor: R077, R066, R064, presidiario e caminho da serra R024.
     CONCLUIDO.
 O3: Segundo setor: R092, R104, serra e porta R035. CONCLUIDO.
-O4: Demais quebras-cabecas do RESOLVE.md ate o poco e a vitoria.
+O4: Demais quebra-cabecas do RESOLVE.md ate o poco e a vitoria. CONCLUIDO
 O5: Desvios, armadilhas, alternativas, melhorias visuais e verificacao geral.
+    EM ANDAMENTO: desvio da pa/terra ate R140 e armadilhas fatais com reinicio
+    implementados; testes, build e validacao da interface pendentes.
 Cada marco pode ser dividido em blocos de preferencia de 30 a 90 minutos,
 sem garantia de duracao. Ao terminar cada bloco coerente: validar, atualizar
 OUTLINE.md e resume.txt, fazer commit e sincronizar. Retomar do ultimo ponto

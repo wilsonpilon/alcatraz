@@ -1,0 +1,210 @@
+import importlib.util
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+import unittest
+
+
+ROOT = Path(__file__).resolve().parent.parent
+ROUTE_SPEC = importlib.util.spec_from_file_location(
+    "original_route", ROOT / "tests" / "run_original_route.py"
+)
+ROUTE = importlib.util.module_from_spec(ROUTE_SPEC)
+ROUTE_SPEC.loader.exec_module(ROUTE)
+
+
+def route_steps(text, english):
+    steps = []
+    x, y = 8, 7
+    expected_room = None
+    for line in text.splitlines():
+        if line.startswith("## "):
+            expected_room = int(line.rsplit("R", 1)[1])
+        if line.startswith("Deslocamento: "):
+            displacement = line[len("Deslocamento: "):].rstrip(".")
+            if displacement != "já está na sala":
+                for direction in displacement.split(" → "):
+                    dx, dy = ROUTE.DIRECTIONS[direction]
+                    x += dx
+                    y += dy
+                    command = {"N": "N", "S": "S", "L": "L", "O": "O"}[direction]
+                    expected = "RESULT_MOVED"
+                    if english:
+                        command = {"N": "N", "S": "S", "L": "E", "O": "W"}[direction]
+                    steps.append((command, expected, (y - 2) * 14 + x + 1))
+            if expected_room != (y - 2) * 14 + x + 1:
+                raise ValueError(f"Deslocamento não chega à sala R{expected_room:03}")
+        elif line.startswith("- `"):
+            command = line[len("- `"):-1]
+            expected = expected_action(command)
+            if english:
+                words = command.split()
+                command = " ".join(
+                    [ROUTE.VERBS[words[0]]] + [ROUTE.NOUNS[word] for word in words[1:]]
+                )
+            steps.append((command, expected, expected_room))
+    return steps
+
+
+def expected_action(command):
+    actions = {
+        "RASGUE LENCOL": "RESULT_TORN",
+        "AMARRE TIRAS": "RESULT_TIED",
+        "PECA COMIDA GUARDA": "RESULT_GUARD_LEFT",
+        "AMARRE CORDA GRADES": "RESULT_ROPE_TIED",
+        "JOGUE CORDA": "RESULT_ROPE_HIT",
+        "PUXE CORDA": "RESULT_KEY_FOUND",
+        "ABRA GRADES CHAVE": "RESULT_GATE_OPEN",
+        "DE COMIDA PRESIDIARIO": "RESULT_PRISONER_TRADE",
+        "DE DINHEIRO GUARDA": "RESULT_GUARD_PAID",
+        "COLOQUE SERRA TOMADA": "RESULT_SAW_CONNECTED",
+        "LIGUE SERRA": "RESULT_SAW_POWERED",
+        "CORTE PORTA SERRA": "RESULT_DOOR_CUT",
+        "COLOQUE PILHA LANTERNA": "RESULT_ITEM_INSTALLED",
+        "LIGUE LANTERNA": "RESULT_LANTERN_ON",
+        "COLOQUE JORNAL PORTA": "RESULT_NEWSPAPER_SET",
+        "QUEIME JORNAL FOSFOROS": "RESULT_NEWSPAPER_BURNED",
+        "TIRE PILHA LANTERNA": "RESULT_PART_REMOVED",
+        "COLOQUE COBERTOR FOGO": "RESULT_FIRE_OUT",
+        "COLOQUE AGUA ALARME": "RESULT_ALARM_DISABLED",
+        "COLOQUE ESPELHO LUZ": "RESULT_BEAM_REDIRECTED",
+        "COLOQUE PILHA GRAVADOR": "RESULT_ITEM_INSTALLED",
+        "COLOQUE FITA GRAVADOR": "RESULT_ITEM_INSTALLED",
+        "LIGUE GRAVADOR": "RESULT_RECORDER_ON",
+        "DE BARALHO CARCEREIRO": "RESULT_JAILER_LEFT",
+        "COLOQUE CORDA POCO": "RESULT_ROPE_SECURED",
+        "ENTRE POCO": "RESULT_ESCAPED",
+    }
+    if command.startswith("PEGUE "):
+        return "RESULT_TAKEN"
+    if command.startswith("SOLTE "):
+        return "RESULT_DROPPED"
+    return actions[command]
+
+
+@unittest.skipUnless(shutil.which("gcc"), "gcc necessário para testar o modelo")
+class GameModelTest(unittest.TestCase):
+    def test_complete_route_and_unsolved_passage_guards_in_both_languages(self):
+        route = (ROOT / "RESOLVE.md").read_text(encoding="utf-8")
+        route_steps(route, english=False)
+        with tempfile.TemporaryDirectory(prefix="alcatraz-model-") as directory:
+            work = Path(directory)
+            (work / "msxgl.h").write_text(
+                "typedef unsigned char u8;\ntypedef char c8;\n"
+                "typedef unsigned char bool;\n#define TRUE 1\n#define FALSE 0\n",
+                encoding="ascii",
+            )
+            source = [
+                '#include <stdio.h>',
+                '#include <string.h>',
+                '#include "game_model.h"',
+                '#include "game_map.h"',
+                'typedef struct { const char* command; GameResult expected; u8 room; } Step;',
+                'static const char* directions[2][4] = {{"N", "S", "L", "O"}, '
+                '{"N", "S", "E", "W"}};',
+                'int main(int argc, char** argv) {',
+                '  GameState state;',
+                '  GameResult result;',
+                '  Language language;',
+                '  int english, found_dark = 0, room, direction;',
+                '  u8 destination;',
+                '  if (argc != 2) return 2;',
+                "  english = argv[1][0] == 'e';",
+                '  language = english ? LANGUAGE_ENGLISH : LANGUAGE_PORTUGUESE;',
+                '  GameModel_Init(&state);',
+                '  for (room = 1; room <= GAME_ROOM_COUNT && !found_dark; ++room)',
+                '    for (direction = GAME_NORTH; direction <= GAME_WEST; ++direction) {',
+                '      destination = GameMap_Destination(room, (GameDirection)direction);',
+                "      if (destination && GameMap_Passage(room, (GameDirection)direction) == '6') {",
+                '        state.room = room;',
+                '        result = GameModel_Command(&state, language, directions[english][direction]);',
+                '        if (result != RESULT_DARK_DEATH || !GameModel_IsFatal(result) || state.room != room) return 3;',
+                '        found_dark = 1;',
+                '        break;',
+                '      }',
+                '    }',
+                '  if (!found_dark) return 4;',
+                '  state.room = ROOM_MONEY_GUARD;',
+                '  result = GameModel_Command(&state, language, directions[english][GAME_EAST]);',
+                '  if (result != RESULT_ELECTROCUTED || !GameModel_IsFatal(result) || state.room != ROOM_MONEY_GUARD) return 25;',
+                '  state.room = ROOM_FIRE;',
+                '  if (GameModel_Command(&state, language, "N") != RESULT_FIRE_DEATH) return 5;',
+                '  state.room = ROOM_ALARM;',
+                '  if (GameModel_Command(&state, language, "N") != RESULT_ALARM_DEATH) return 6;',
+                '  state.room = ROOM_LIGHT_BEAM;',
+                '  if (GameModel_Command(&state, language, directions[english][GAME_WEST]) != RESULT_BEAM_DEATH) return 7;',
+                '  state.room = ROOM_DOGS;',
+                '  if (GameModel_Command(&state, language, directions[english][GAME_EAST]) != RESULT_DOGS_DEATH) return 8;',
+                '  state.room = ROOM_JAILER;',
+                '  if (GameModel_Command(&state, language, directions[english][GAME_EAST]) != RESULT_JAILER_DEATH) return 9;',
+                '  state.room = ROOM_WELL;',
+                '  if (GameModel_Command(&state, language, english ? "GO INTO WELL" : "ENTRE POCO") != RESULT_WELL_DEATH) return 10;',
+                '  state.room = ROOM_WATER;',
+                '  if (GameModel_Command(&state, language, english ? "DRINK WATER" : "BEBA AGUA") != RESULT_POISONED) return 26;',
+                '  state.room = ROOM_BEVERAGE;',
+                '  if (GameModel_Command(&state, language, english ? "DRINK BEVERAGE" : "BEBA BEBIDA") != RESULT_DRUNK) return 27;',
+                '  state.room = ROOM_GUARD;',
+                '  if (GameModel_Command(&state, language, english ? "EXAMINE OFFICER" : "EXAMINE GUARDA") != RESULT_EXAMINED_PERSON) return 28;',
+                '  if (!GameModel_IsFatal(RESULT_POISONED) || GameModel_IsFatal(RESULT_MOVED)) return 29;',
+                '  GameModel_Init(&state);',
+                '  state.room = ROOM_EARTH;',
+                '  if (GameModel_Command(&state, language, directions[english][GAME_SOUTH]) != RESULT_EARTH_BLOCKS) return 14;',
+                '  if (GameModel_Command(&state, language, english ? "DIG EARTH SHOVEL" : "CAVE TERRA PA") != RESULT_NOT_CARRIED) return 15;',
+                '  state.room = ROOM_SHOVEL;',
+                '  if (GameModel_Command(&state, language, english ? "TAKE SHOVEL" : "PEGUE PA") != RESULT_TAKEN) return 16;',
+                '  state.room = ROOM_EARTH;',
+                '  if (GameModel_Command(&state, language, english ? "DIG DIRT SHOVEL" : "CAVE TERRA PA") != RESULT_EARTH_DUG) return 17;',
+                '  if (GameModel_Command(&state, language, english ? "DIG EARTH SHOVEL" : "CAVE TERRA PA") != RESULT_EARTH_ALREADY) return 18;',
+                '  if (GameModel_Command(&state, language, directions[english][GAME_SOUTH]) != RESULT_MOVED || state.room != 126) return 19;',
+                '  if (GameModel_Command(&state, language, directions[english][GAME_WEST]) != RESULT_MOVED || state.room != 125) return 20;',
+                '  if (GameModel_Command(&state, language, directions[english][GAME_SOUTH]) != RESULT_MOVED || state.room != 139) return 21;',
+                '  if (GameModel_Command(&state, language, directions[english][GAME_EAST]) != RESULT_MOVED || state.room != ROOM_MONEY) return 22;',
+                '  if (GameModel_Command(&state, language, english ? "TAKE MONEY" : "PEGUE DINHEIRO") != RESULT_TAKEN) return 23;',
+                '  if (!GameModel_IsVisited(&state, 126) || !GameModel_IsVisited(&state, ROOM_MONEY) || GameModel_IsVisited(&state, 1)) return 40;',
+                '  state.room = ROOM_MONEY_GUARD;',
+                '  if (GameModel_Command(&state, language, english ? "GIVE MONEY OFFICER" : "DE DINHEIRO GUARDA") != RESULT_GUARD_PAID) return 24;',
+                '  GameModel_Init(&state);',
+                '  for (room = 0; room < STEP_COUNT; ++room) {',
+                '    result = GameModel_Command(&state, language, steps[room].command);',
+                '    if (result != steps[room].expected) {',
+                '      fprintf(stderr, "step %d: %s returned %d, expected %d in R%03u\\n",',
+                '        room, steps[room].command, result, steps[room].expected, state.room);',
+                '      return 11;',
+                '    }',
+                '    if (state.room != steps[room].room) {',
+                '      fprintf(stderr, "step %d: %s left player in R%03u, expected R%03u\\n",',
+                '        room, steps[room].command, state.room, steps[room].room);',
+                '      return 13;',
+                '    }',
+                '  }',
+                '  if (!state.escaped || state.room != ROOM_WELL) return 12;',
+                '  if (!GameModel_IsVisited(&state, ROOM_CELL) || !GameModel_IsVisited(&state, ROOM_WELL) || GameModel_IsVisited(&state, 93) || state.map_revealed) return 41;',
+                '  return 0;',
+                '}',
+            ]
+            for english in (False, True):
+                steps = route_steps(route, english)
+                step_data = ",\n".join(
+                    f"  {{{json.dumps(command)}, {expected}, {room}}}"
+                    for command, expected, room in steps
+                )
+                harness = source.copy()
+                harness.insert(4, f"enum {{ STEP_COUNT = {len(steps)} }};")
+                harness.insert(6, f"static const Step steps[STEP_COUNT] = {{\n{step_data}\n}};")
+                (work / "test.c").write_text("\n".join(harness) + "\n", encoding="ascii")
+                binary = work / ("test-en.exe" if english else "test-pt.exe")
+                subprocess.run(
+                    ["gcc", "-std=c99", "-Wall", "-Wextra", "-Werror",
+                     "-I", str(work), "-I", str(ROOT / "src"),
+                     str(ROOT / "src" / "game_map.c"),
+                     str(ROOT / "src" / "game_model.c"), str(work / "test.c"),
+                     "-o", str(binary)],
+                    check=True,
+                )
+                subprocess.run([str(binary), "en" if english else "pt"], check=True)
+
+
+if __name__ == "__main__":
+    unittest.main()
