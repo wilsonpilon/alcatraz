@@ -24,7 +24,7 @@ Capturas reais do jogo rodando no openMSX (Panasonic FS-A1WX, MSX-DOS 2).
 
 ## Visão geral
 
-- **Plataforma:** MSX 2 ou superior com MSX-DOS 2, mapper de 512 KB, PSG e
+- **Plataforma:** MSX 2 ou superior com MSX-DOS 2, 64 KB de RAM, PSG e
   MSX-MUSIC (FM). Desenvolvido em C com SDCC e [MSXgl](https://github.com/aoineko-fr/MSXgl).
 - **Jogo:** 18 salas jogáveis (grade 14×10), inventário gráfico, comandos de
   texto em português ou inglês, armadilhas fatais e fuga final pelo poço.
@@ -66,7 +66,7 @@ seleção de idioma em SCREEN 5. Use
 **esquerda/direita** para escolher português ou inglês e **Enter** para
 confirmar; **Esc** retorna ao DOS. O diagnóstico, a tela de título e as
 mensagens posteriores usam o idioma escolhido. O programa exige MSX 2 ou
-superior, MSX-DOS 2, mapper principal de pelo menos 512 KB, PSG e
+superior, MSX-DOS 2, 64 KB de RAM (sem uso de mapper), PSG e
 MSX-MUSIC/FM. Em sistemas anteriores a MSX 2 ou DOS 2, a mensagem é exibida
 em texto.
 
@@ -196,9 +196,6 @@ refletem o conteúdo da respectiva tag.
   distribuídas sob [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 - **ASCII Corporation**: fonte latina de BIOS incluída pelo MSXgl; o arquivo
   informa que seu uso é livre em aplicações MSX.
-- **Disprosoft**: o logotipo da abertura original foi removido da versão
-  atual para liberar memória para som e música; a listagem de referência
-  continua em `docs\disprosoft.bas`.
 - A imagem de abertura foi fornecida pelo usuário, que confirmou autorização
   para publicá-la e publicar sua conversão; sua licença específica ainda
   será definida.

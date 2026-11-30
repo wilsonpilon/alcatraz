@@ -17,7 +17,7 @@ inventário ilustrados, preservando a exploração e os quebra-cabeças.
 
 - MSX 2 ou superior.
 - MSX-DOS 2.
-- Mapper principal com pelo menos 512 KB no total.
+- 64 KB de RAM (o jogo não usa mapper).
 - PSG e MSX-MUSIC/FM.
 
 A detecção de FM identifica a ROM MSX-MUSIC e pode não reconhecer todas as

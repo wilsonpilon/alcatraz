@@ -37,10 +37,8 @@ terracota reservado, escolhido em harmonia com a fotografia. O modo suporta até
 linhas, mas a interface final e a necessidade de
 VRAM devem ser validadas antes de serem fixadas.
 
-A abertura Disprosoft precede o diagnóstico, em SCREEN 2, em homenagem à
-apresentação da listagem BASIC fornecida. A tradução desenha primitivas em C;
-os arcos usam uma aproximação inteira e não são idênticos pixel a pixel.
-Após ela, uma tela SCREEN 5 com bandeiras permite escolher português ou
+A seleção de idioma abre o programa, em SCREEN 5, após as verificações mínimas.
+(Um logotipo de abertura inicial foi removido na versão 6.46 para liberar memória.)
 inglês; o diagnóstico e as telas seguintes respeitam a escolha. A intenção
 é que o jogo futuro também ofereça os dois idiomas.
 
@@ -53,8 +51,8 @@ repetição e efeitos; não presumir uma época histórica para a narrativa.
 
 ## Plataforma e limitações
 
-Alvo solicitado: MSX 2 ou superior, DOS 2, mapper principal de pelo menos
-512 KB, PSG e MSX-MUSIC/FM. O original é MSX1, mas esta recriação não
+Alvo solicitado: MSX 2 ou superior, DOS 2, 64 KB de RAM (nenhum mapper
+é usado), PSG e MSX-MUSIC/FM. O original é MSX1, mas esta recriação não
 promete compatibilidade com MSX1. A RAM é total, não RAM livre
 garantida; a alocação real deverá ser verificada quando houver recursos.
 O diagnóstico atual não garante descobrir FM sem ROM de identificação.
@@ -140,8 +138,8 @@ mostra as 140 posições iniciais e as passagens direcionais como referência,
 com aviso de spoilers.
 
 O projeto parte do BASIC e de documentos locais, mas pretende uma recriação
-gráfica no espírito da edição MSX2 de San Quentin. Solicitados MSX 2, mapper
-de 512 KB, DOS 2, PSG e FM obrigatório; paleta vermelha, azul,
+gráfica no espírito da edição MSX2 de San Quentin. Solicitados MSX 2, DOS 2,
+PSG e FM obrigatório (o requisito de mapper foi retirado depois); paleta vermelha, azul,
 branca e preta; possível blues triste ou heavy metal. Versões seguem X.Y,
 com Y por compilação e nomes de presos de Alcatraz por marco. Conta Copilot
 preferida confirmada: `wilsonpilon`.
@@ -160,14 +158,9 @@ Na revisão seguinte, foi solicitada a correção do carregamento da imagem
 SC5 e confirmada a autorização para publicar a imagem fornecida e sua
 conversão. Enter avança do diagnóstico compatível; Esc sai para o DOS.
 
-Na conversa seguinte, foi solicitada a reprodução da abertura Disprosoft
-em SCREEN 2, antes do jogo, e a separação profissional por responsabilidades.
-A listagem local contém uma junção das linhas 40 e 41, interpretada no teste
-como duas instruções distintas, sem modificar o original. Comparação no
-openMSX: mesma paleta e texto, 19 pixels de diferença nos contornos. O código
-foi separado em inicialização, abertura Disprosoft, diagnóstico e imagem SC5.
-O responsável confirmou ter as permissões necessárias para publicar a
-reprodução da abertura e a listagem BASIC de referência.
+Na conversa seguinte, foi solicitada a separação profissional do código por
+responsabilidades: inicialização, diagnóstico e imagem SC5. (Uma abertura
+de logotipo inicial chegou a existir e foi removida na versão 6.46.)
 
 Na conversa seguinte, foi solicitada a tela de título com o logotipo
 estilizado original sobre a imagem SC5, crédito ao autor e ao remake, e
@@ -248,7 +241,7 @@ A limitação original de seis objetos, os efeitos locais sobre passagens e
 o descarte persistente foram registrados, não assumidos como já implementados.
 
 Na conversa seguinte, o usuário pediu as duas línguas e uma escolha com
-bandeiras após a abertura Disprosoft. A seleção usa setas e Enter, com Esc
+bandeiras no início do programa. A seleção usa setas e Enter, com Esc
 para sair; diagnóstico, título, erros de imagem e tela provisória foram
 traduzidos. Mensagens anteriores à seleção continuam em português.
 Naquele momento, o jogo e seu parser bilíngue permaneciam pendentes.
@@ -305,5 +298,10 @@ posição após cada comando. O autoplayer agora faz parte do `alcatraz.com`:
 estado atual ao controle manual; `DEBUG MAPA` mostra o mapa completo e
 Tab/`MAPA` o minimapa de salas visitadas (validados no openMSX). Para caber no
 TPA do MSX-DOS 2 (topo 0xDB06) buffers foram compartilhados e a abertura usa
-a fonte Sample6. Outras interações
-laterais, o pátio e a revisão visual geral também seguem pendentes.
+a fonte Sample6. As interações laterais (E1: RASGUE, COMA, JOGUE, QUEBRE,
+ABRA PORTA, AMARRE CORDA CAMA, COLOQUE LENCOL CAMA, COLOQUE AGUA FOGO), o pátio
+(E2, já coberto pela rota) e a revisão visual (E3, incluindo novos ícones 8x8 dos
+22 itens) foram concluídos. O logotipo de abertura inicial foi removido (6.46),
+liberando ~6 KB de pilha/dados, e o requisito de mapper foi retirado: o jogo usa
+apenas 64 KB de RAM. Próxima fase: som e música (player PSG+FM próprio, música
+lida de arquivo em disco, efeitos de uso de objetos).

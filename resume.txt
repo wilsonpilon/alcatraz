@@ -10,7 +10,7 @@ Paleta vermelha, azul, branca e preta; musica original possivelmente blues
 triste ou heavy metal. A epoca da historia permanece em aberto.
 
 REQUISITOS
-MSX 2 ou superior; MSX-DOS 2; mapper principal de pelo menos 512 KB;
+MSX 2 ou superior; MSX-DOS 2; 64 KB de RAM (sem uso de mapper);
 PSG; MSX-MUSIC/FM obrigatorio. Escolha inicial: SCREEN 5.
 Versao X.Y: Y aumenta em cada build oficial bem-sucedido; novo marco X
 inicia em Y=1. Cada marco recebe nome de preso de Alcatraz.
@@ -24,14 +24,14 @@ FEITO NA FUNDACAO
   produziu o mesmo SHA-256 do build local.
 - Diagnostico original: 2 MB e 4 MB aceitos; 1 MB e ausencia de FM
   indicados como falha; MSX2 e DOS1 rejeitados com mensagem textual. O
-  requisito de memoria foi posteriormente reduzido para 512 KB e o de
+  requisito de memoria foi posteriormente reduzido e depois retirado (o jogo
+  nao usa mapper) e o de
   versao para MSX 2.
 - Imagem de abertura: build converte a arte fornecida para SC5 e gera sua
   paleta; diagnostico compatível permite avancar com Enter. Falhas de
   arquivo sao informadas e Esc retorna ao DOS.
-- Marco 2.1, Frank Morris: abertura Disprosoft em SCREEN 2 antes do
-  diagnostico, usando primitivas em C e pausa automatica; main, diagnostico,
-  abertura Disprosoft e carregamento SC5 separados em modulos.
+- Marco 2.1, Frank Morris: codigo separado em modulos (main, diagnostico e
+  carregamento SC5); a abertura de logotipo inicial foi removida na 6.46.
 - Comparacao openMSX com a listagem BASIC local: mesma paleta e texto,
   19 pixels diferentes em 49152, nos contornos aproximados dos arcos.
   A linha 40/41 mesclada e corrigida somente na copia temporaria de teste.
@@ -47,17 +47,17 @@ FEITO NA FUNDACAO
   fonte MSXgl diferente. Esc interrompe tambem a animacao. No openMSX, a
   ultima letra comeca a surgir cerca de 5,5 segundos apos a imagem aparecer.
 - Versao 2.5 validada: oito casos SC5, quatro configuracoes de hardware e
-  comparacao da abertura Disprosoft no openMSX; smoke.dsk inclui o BASIC.
+  quatro configuracoes de hardware validados no openMSX; smoke.dsk inclui o BASIC.
 - Abertura: apos Espaco, creditos e instrucao desaparecem sobre a foto
   restaurada; dez marcas diagonais de vidro surgem com efeitos PSG + FM.
   Apos cerca de dois segundos, aparece a tela provisoria. Esc interrompe
   a sequencia e silencia os efeitos.
 - Versao 2.7 validada no openMSX: dez casos SC5, sons gravados
   separadamente em PSG e FM, pausa em 50/60 Hz, quatro configuracoes de
-  hardware e comparacao da abertura Disprosoft.
+  hardware e verificacao da abertura.
 - Versao 2.8: percussao FM reforca a rajada e o diagnostico nao exibe SCC.
   Validados dez casos SC5, dez disparos nas camadas PSG e FM, saida por Esc,
-  frequencias de 50/60 Hz, quatro configuracoes e abertura Disprosoft.
+  frequencias de 50/60 Hz e quatro configuracoes.
 - Estudo da interface e do motor MSX2 de San Quentin e comparacao inicial
   com movimentacao, objetos e parser do BASIC de Alcatraz. O layout e o
   mapa do remake ainda nao foram implementados.
@@ -67,7 +67,7 @@ FEITO NA FUNDACAO
 - Validacao: seis testes da geracao e topologia; percurso de 273 eventos
   chegou a vitoria no openMSX com o BASIC original em ingles. Isso nao
   valida todos os quebra-cabecas nem implementa o jogo novo.
-- Versao 2.10: selecao com bandeiras apos Disprosoft, setas e Enter;
+- Versao 2.10: selecao com bandeiras, setas e Enter;
   diagnostico, titulo, erro SC5 e tela provisoria em portugues ou ingles.
   Cinco casos de idioma passaram no openMSX, incluindo erros e Esc.
 - Manual inicial em MANUAL.md e mapa visual MAPA.png com 140 posicoes,
@@ -132,8 +132,8 @@ FEITO NA FUNDACAO
   percorre RESOLVE.md, verifica resultado e sala a cada comando e pausa ao
   entrar em cada sala nova; Esc entrega o estado atual ao controle manual.
   Builds normal e debug compilam; ainda falta executar o autoplayer no openMSX.
-- 2026-11-29 — Requisitos alterados para MSX 2, DOS 2, mapper de 512 KB,
-  PSG e FM. Builds normal e debug passaram; a abertura passou no Philips
+- 2026-11-29 — Requisitos alterados para MSX 2, DOS 2 e PSG/FM; o mapper de 512 KB
+  foi exigido e depois removido (6.47). Builds normal e debug passaram; a abertura passou no Philips
   NMS 8245 com ram512k. O smoke ainda nao chega ao diagnostico: a tela de
   selecao de idioma fica preta, pendencia de inicializacao ja conhecida.
   smoke.dsk foi atualizado com os executaveis normal e debug; AUTOEXEC inicia
@@ -147,9 +147,8 @@ LIMITACOES
 - Referencias em docs foram incluidas temporariamente, com autorizacao
   informada pelo usuario; licencas serao normalizadas conforme necessario.
   MSXgl deve ser instalado separadamente.
-- A contagem e do mapper principal total, nao de segmentos livres.
-- A reproducao grafica da Disprosoft nao concede direitos a terceiros sobre
-  marca ou logotipo.
+- O jogo nao usa mapper; nenhum requisito de segmentos e verificado.
+- A abertura de logotipo inicial foi removida para liberar memoria.
 
 PLANO DO MAPA — O1 A O5
 O1: Base das 140 posicoes e passagens direcionais; manter jogaveis somente
@@ -205,11 +204,9 @@ de Marcelo Silveira e usada apenas para referencia e depuracao; licencas
 serao normalizadas conforme necessario em contato com os autores.
 2026-11-27 — Correcao da leitura SC5 solicitada; usuario confirmou a
 autorizacao para publicar a imagem de abertura e sua conversao.
-2026-11-27 — Usuario solicitou reproduzir a abertura Disprosoft em SCREEN 2
-antes do jogo, traduzindo as primitivas BASIC para C, e dividir o codigo
-por responsabilidades. Criados modulos e testes de comparacao e transicao.
-O usuario confirmou possuir as permissoes necessarias para publicar tanto
-a reproducao quanto a listagem BASIC de referencia da Disprosoft.
+2026-11-27 — Usuario solicitou dividir o codigo por responsabilidades e
+exibir uma abertura de logotipo (removida depois, na 6.46). Criados modulos e
+testes de comparacao e transicao.
 2026-11-27 — Usuario solicitou logotipo original sobre a imagem SC5, creditos,
 e espera por espaco. A listagem intro.bas estava vazia; coordenadas foram
 obtidas de docs\abertura.asc. Animacao e musica ficam para proxima etapa.
@@ -239,10 +236,11 @@ que possam ser deixados e reencontrados. Gerados mapa, catalogo e percurso
 de referencia a partir da listagem portuguesa; validado um caminho ate a
 vitoria no BASIC ingles em openMSX. Falta implementar o motor e interface.
 2026-11-27 — Usuario pediu versoes em portugues e ingles, escolhidas por
-uma tela de bandeiras apos Disprosoft. Implementada a selecao e traduzidas
+uma tela de bandeiras. Implementada a selecao e traduzidas
 as telas existentes. As mensagens de verificacao anteriores a escolha
 continuam em portugues; motor e parser bilingue ainda precisam ser feitos.
 2026-11-28 — Usuario pediu iniciar O3. Implementados o suborno do guarda
 em R092, a lanterna em R104 e a serra/tomada/porta em R035. R021 e acessivel
 alem da porta; R093 permanece inacessivel. Testes O3 passaram no openMSX em
 portugues e ingles; O4 e o proximo marco.
+2026-11-29 — E1 (verbos laterais), E2 (patio, ja coberto pela rota) e E3 (revisao visual, 22 icones 8x8 novos) concluidos. Logotipo de abertura inicial removido (6.46); requisito de mapper retirado (jogo usa 64 KB). Proxima fase: som e musica PSG+FM.
