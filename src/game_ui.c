@@ -657,7 +657,7 @@ void GameUI_Result(const GameState* state, Language language, GameResult result)
 {
 	bool en = language == LANGUAGE_ENGLISH;
 	const c8* message;
-	fill(4, 114, 251, 172, INK);
+	fill(4, 114, 251, 183, INK);
 	if (result == RESULT_LOOK || result == RESULT_EMPTY || result == RESULT_MOVED)
 	{
 		description(state, language);
