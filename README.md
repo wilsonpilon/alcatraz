@@ -18,41 +18,61 @@ Capturas reais do jogo rodando no openMSX (Panasonic FS-A1WX, MSX-DOS 2).
 |---|---|
 | ![Tela de abertura](docs/img/abertura.png) | ![Cela inicial](docs/img/cela.png) |
 
-| Mapa completo (`DEBUG MAPA`) |
+| Mapa parcial após explorar seis salas |
 |---|
-| ![Mapa completo](docs/img/mapa.png) |
+| ![Mapa parcial das salas visitadas](docs/img/mapa-parcial.png) |
 
 ## Visão geral
 
 - **Plataforma:** MSX 2 ou superior com MSX-DOS 2, 64 KB de RAM, PSG e
   MSX-MUSIC (FM). Desenvolvido em C com SDCC e [MSXgl](https://github.com/aoineko-fr/MSXgl).
-- **Jogo:** 18 salas jogáveis (grade 14×10), inventário gráfico, comandos de
+- **Jogo:** 139 posições acessíveis (grade 14×10), inventário gráfico, comandos de
   texto em português ou inglês, armadilhas fatais e fuga final pelo poço.
-- **Arquivos de execução:** `alcatraz.com`, `ALCATRAZ.SC5` e, opcionalmente,
-  `ALCATRAZ.DBG` (apenas para o comando oculto `DEBUG AUTO`).
+- **Áudio:** tema original de abertura em rock instrumental sombrio, player
+  PSG + MSX-MUSIC/FM com leitura em blocos, passos, sons para ações e objetos,
+  conversas sintetizadas e efeitos da serra, incluindo o motor contínuo
+  enquanto estiver ligada. O formato
+  ALCM v1 está descrito em [OUTLINE.md](OUTLINE.md#formato-de-faixa-alcm-v1);
+  músicas originais das salas ainda serão compostas.
+- A música de abertura é carregada antes de tocar para evitar pausas de acesso
+  ao disco; durante o carregamento, a tela exibe uma mensagem.
+- **Arquivos de execução:** `alcatraz.com`, `ALCATRAZ.SC5` e `OPENING.MUS`;
+  `ALCATRAZ.DBG` é opcional (comando oculto `DEBUG AUTO`).
 - **Como rodar no openMSX:** depois de `build.bat`, use
   `-diska out\disk` (diretório gerado a cada compilação com o `AUTOEXEC.BAT`).
-- **Limite de memória:** código, dados e pilha cabem abaixo de 0xDB06, o topo
-  da TPA do MSX-DOS 2; a RAM mapeada não aumenta esse limite.
+- **Limite de memória:** no build 6.71, `s__HEAP` está em 0xD5CC, a 1.338 bytes
+  de 0xDB06, o topo da TPA do MSX-DOS 2. Essa margem também atende ao buffer
+  temporário de texto e à pilha;
+  a RAM mapeada não aumenta esse limite.
 
 ## Como jogar
 
 Digite comandos de uma a três palavras, como `OLHE`, `INVENTARIO`,
 `PEGUE CORDA` ou `COLOQUE PILHA LANTERNA`. As direções são `N`, `S`, `L` e
 `OESTE` (em inglês `N`, `S`, `E`, `WEST`). **Tab** (ou `MAPA`/`MAP`) abre o minimapa
-das salas visitadas; **Esc** sai do jogo. Comandos escondidos:
-`DEBUG MAPA` (mapa completo) e `DEBUG AUTO` (percorre a solução).
+das salas visitadas; **Esc** sai do jogo. Os ambientes mostram nomes; os
+corredores compartilham o nome da ala. Comandos escondidos:
+`DEBUG MAPA` (mapa completo), `DEBUG AUTO` (percorre a solução) e `DEBUG ROOM`
+(mostra ou oculta o número interno da sala nos dois idiomas).
+`REINICIAR` (em inglês, `RESTART`) recomeça na cela, apaga o progresso e
+desativa o mapa completo, os números e o áudio de diagnóstico. `REBOOT`, nos
+dois idiomas, recomeça na seleção de idioma e repete o diagnóstico e a abertura.
+O painel mostra as saídas atualmente transitáveis; passagens bloqueadas,
+fatais ou ainda não implementadas não aparecem nessa lista.
+Os corredores alternam níveis de luz e exibem detalhes como rachaduras e
+quadros de recados. Em R064, `FALE COM PRESIDIARIO` (`TALK TO PRISONER`)
+inicia uma breve conversa sintetizada, sem alterar o progresso.
 
 ## Roteiro de desenvolvimento
 
 | Marco | Conteúdo | Estado |
 |---|---|---|
-| O1–O4 | Cela até a fuga completa | Concluído e validado no openMSX |
+| O1–O4 | Cela até a fuga completa | Concluído; rota validada em build anterior |
 | E1 | Interações laterais extras (RASGUE, COMA, JOGUE, QUEBRE, ABRA PORTA, AMARRE CORDA CAMA, COLOQUE LENCOL CAMA, COLOQUE AGUA FOGO) | Concluído |
 | E2 | Pátio pós-poço (saída do prédio R138 e fuga pelo poço R084) | Concluído (já coberto pela rota completa) |
 | E3 | Revisão visual geral | Concluído (rodapé do painel de resultado corrigido) |
 
-## 6.1 — Fuga completa: setores O1–O4
+## 6.71 — Fuga completa: setores O1–O4
 
 Pré-release: o percurso de R079 até a fuga pelo poço em R084 está
 implementado. A sequência O4 usa a lanterna, o jornal, o fogo, o alarme,
@@ -91,15 +111,15 @@ os setores O1–O4: da cela, passando pela porta serrada em R035, até a saída
 no poço em R084. As setas também funcionam; em inglês usam-se N, S, E, W.
 Objetos deixados permanecem na sala correta. A cadeira elétrica em R093
 continua inacessível; outras ações laterais ainda estão em desenvolvimento.
-Salvamento e música também estão pendentes.
+Salvamento e composição das músicas das salas também estão pendentes.
+O teste automatizado da rota completa apresenta uma falha de temporização
+na interface do build atual e precisa ser revisto.
 
 O mapa de dados contém as 140 posições e os códigos direcionais iniciais do
 BASIC. Todas as salas, exceto R093, estão acessíveis; perigos não resolvidos
 podem ser fatais.
 
-O mapper é medido pelo total de segmentos do mapper principal informado pelo
-DOS 2, não pela soma dos cartuchos nem pela quantidade livre. A detecção de
-FM usa a identificação de ROM MSX-MUSIC; não garante detectar toda placa FM.
+A detecção de FM usa a identificação de ROM MSX-MUSIC; não garante detectar toda placa FM.
 Não há certificação em hardware real.
 
 ## Compilação
@@ -116,7 +136,9 @@ cores para a imagem e reservando um tom terracota para o logotipo; a paleta
 é incorporada ao programa. O arquivo
 SC5 gerado é binário BSAVE de 212 linhas; o carregador exige início na
 VRAM 0 e conteúdo completo, e usa a paleta da imagem de abertura compilada
-no programa. A pasta `out\` e as ferramentas não são versionadas.
+no programa. Para economizar RAM, o build inclui apenas os caracteres ASCII
+imprimíveis da fonte MSXgl Sample6, de Guillaume Blanchard (CC BY-SA).
+A pasta `out\` e as ferramentas não são versionadas.
 Os arquivos de sistema MSX-DOS não são fornecidos neste projeto.
 
 Comandos ocultos (easter eggs) no próprio `alcatraz.com`:
@@ -125,13 +147,21 @@ Comandos ocultos (easter eggs) no próprio `alcatraz.com`:
 conferindo resultado e sala após cada comando. A cada sala nova, qualquer
 tecla continua e **Esc** devolve o controle ao jogador. `DEBUG MAPA`
 (`DEBUG MAP`) alterna o mapa completo com todas as ligações.
+`DEBUG ROOM` alterna a exibição do identificador da sala no cabeçalho; ele
+começa oculto e é desativado ao reiniciar. Os nomes são interpretações para o
+remake, pois o mapa original não nomeia a maioria das posições.
+`DEBUG MUSIC` toca em loop a faixa técnica gerada pelo build e `DEBUG STOP`
+interrompe a música; `DEBUG SFX` testa o efeito PSG+FM. `OPENING.MUS` contém
+o tema original e é incluído no ZIP de release. `ALCATRAZ.MUS` é apenas uma
+faixa de teste para o disco de desenvolvimento e não entra no ZIP.
 
 Minimapa: **Tab** ou o comando `MAPA` (`MAP`) mostra as salas visitadas;
 as não exploradas ficam escuras. Qualquer tecla volta ao jogo.
 
 Cada build recria `out\disk\` com os arquivos mais novos (`alcatraz.com`,
-`ALCATRAZ.SC5`, `ALCATRAZ.DBG`, `AUTOEXEC.BAT` e, se presentes, os arquivos
-do MSX-DOS 2). Use-o como DirAsDisk no openMSX: `-diska out\disk`.
+`ALCATRAZ.SC5`, `OPENING.MUS`, `ALCATRAZ.MUS`, `ALCATRAZ.DBG`, `AUTOEXEC.BAT`
+e, se presentes, os arquivos do MSX-DOS 2). Use-o como DirAsDisk no openMSX:
+`-diska out\disk`.
 
 Para executar os testes gráficos de hardware no openMSX, depois do
 build, use `pwsh -File tests\run-smoke.ps1 -OpenMSX caminho\openmsx.exe`.
@@ -155,6 +185,12 @@ fatais em português e inglês:
 O teste openMSX de interface cobre os setores O1–O3, as ações, portas,
 objetos e saída em ambos os idiomas:
 `pwsh -File tests\run-game.ps1 -OpenMSX caminho\openmsx.exe`.
+Para verificar sons, iluminação, conversa, saídas e o motor da serra nos dois idiomas,
+use `pwsh -File tests\run-game.ps1 -EffectsOnly`.
+Para testar nomes e a alternância do número, use
+`pwsh -File tests\run-game.ps1 -RoomOnly`.
+Para reinício, reboot e áudio, use `-RestartOnly`, `-RebootOnly` e
+`pwsh -File tests\run-audio.ps1`, respectivamente.
 
 O código está dividido em inicialização (`src\main.c`), diagnóstico
 (`src\diagnostic.c`), título
@@ -164,8 +200,8 @@ O início do jogo está separado em controle (`src\game.c`), estado e comandos
 (`src\game_model.c`), mapa (`src\game_map.c`), teclado (`src\game_input.c`)
 e desenho (`src\game_ui.c`).
 O logotipo do título usa as coordenadas da listagem
-`docs\abertura.asc`, preservando o desenho estilizado; os textos da abertura
-usam uma fonte diferente da empregada no diagnóstico.
+`docs\abertura.asc`, preservando o desenho estilizado; abertura e diagnóstico
+usam a fonte Sample6.
 
 Cada compilação **bem-sucedida pelo `build.bat`** incrementa Y em X.Y;
 uma falha não altera a versão. Um marco completo inicia o próximo X em Y=1:
@@ -179,7 +215,8 @@ Releases e tags são publicados separadamente, após validação; compilar não
 faz upload automático. `build.bat` altera `version.json` localmente.
 Após compilar, os ZIPs de release são montados por
 `pwsh -File tools\package-release.ps1` (sem sobrescrever um ZIP existente).
-O pacote contém o programa, a imagem SC5, a documentação e as licenças;
+O pacote contém o programa, a imagem SC5, a música de abertura, a documentação,
+as capturas do README e as licenças;
 arquivos de sistema MSX-DOS não são incluídos.
 Os arquivos temporários `MAPA.md`, `MAPA.png` e `RESOLVE.md` permanecem no
 repositório durante o desenvolvimento, mas não entram nesses pacotes; serão
@@ -192,14 +229,12 @@ refletem o conteúdo da respectiva tag.
 - **Wilson Fazzio Martins**: jogo original, publicado no livro *Jogos de
   Habilidade* (Editora Aleph, 1986).
 - **Marcelo / MarMSX**: análise detalhada das regras e implementação original.
-- **Guillaume “Aoineko” Blanchard**: biblioteca MSXgl e fonte usada no stub,
+- **Guillaume “Aoineko” Blanchard**: biblioteca MSXgl e fonte Sample6,
   distribuídas sob [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
-- **ASCII Corporation**: fonte latina de BIOS incluída pelo MSXgl; o arquivo
-  informa que seu uso é livre em aplicações MSX.
 - A imagem de abertura foi fornecida pelo usuário, que confirmou autorização
   para publicá-la e publicar sua conversão; sua licença específica ainda
   será definida.
-- A pasta [docs](docs/README.md) reúne temporariamente material de referência.
+- A pasta [docs](https://github.com/wilsonpilon/alcatraz/tree/main/docs) reúne temporariamente material de referência.
   Seus autores conservam seus direitos; suas licenças serão normalizadas
   conforme necessário, em contato com os autores.
 
@@ -213,10 +248,6 @@ o registro de decisões, andamento e próximos passos.
 
 - [Manual do jogo](MANUAL.md): requisitos, controles atuais e orientações
   provisórias para a aventura.
-- [Mapa visual em PNG](https://github.com/wilsonpilon/alcatraz/blob/main/MAPA.png): grade inicial, objetos e passagens;
-  contém spoilers; O1–O4 e o desvio da pá/terra de O5 estão implementados.
-- [Mapa de salas](https://github.com/wilsonpilon/alcatraz/blob/main/MAPA.md): 140 posições do BASIC, saídas direcionais,
-  condições e correspondência com o roteiro ilustrado.
 - [Referência do original](REFERENCIA_ORIGINAL.md): vocabulário, objetos,
   despacho de ações e fragmentos literais de mensagens.
 - [Solução de referência](https://github.com/wilsonpilon/alcatraz/blob/main/RESOLVE.md): caminho validado na versão

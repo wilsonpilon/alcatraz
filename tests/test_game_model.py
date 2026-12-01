@@ -106,6 +106,7 @@ class GameModelTest(unittest.TestCase):
                 '{"N", "S", "E", "W"}};',
                 'int main(int argc, char** argv) {',
                 '  GameState state;',
+                '  GameState before;',
                 '  GameResult result;',
                 '  Language language;',
                 '  int english, found_dark = 0, room, direction;',
@@ -148,6 +149,46 @@ class GameModelTest(unittest.TestCase):
                 '  state.room = ROOM_GUARD;',
                 '  if (GameModel_Command(&state, language, english ? "EXAMINE OFFICER" : "EXAMINE GUARDA") != RESULT_EXAMINED_PERSON) return 28;',
                 '  if (!GameModel_IsFatal(RESULT_POISONED) || GameModel_IsFatal(RESULT_MOVED)) return 29;',
+                '  GameModel_Init(&state);',
+                '  if (GameModel_Command(&state, language, english ? "TALK TO PRISONER" : "FALE COM PRESIDIARIO") != RESULT_NO_PRISONER) return 62;',
+                '  state.room = ROOM_PRISONER;',
+                '  before = state;',
+                '  if (GameModel_Command(&state, language, english ? "TALK TO PRISONER" : "FALE COM PRESIDIARIO") != RESULT_CONVERSATION) return 63;',
+                '  if (GameModel_Command(&state, language, english ? "TALK PRISONER" : "FALE PRESIDIARIO") != RESULT_CONVERSATION) return 64;',
+                '  if (memcmp(&state, &before, sizeof(state))) return 65;',
+                '  if (GameModel_Command(&state, language, english ? "TALK TO OFFICER" : "FALE COM GUARDA") != RESULT_UNKNOWN) return 66;',
+                '  GameModel_Init(&state);',
+                '  if (GameModel_Exits(&state) != (1 << GAME_WEST)) return 42;',
+                '  state.room = ROOM_ROUTE_049;',
+                '  if (GameModel_Exits(&state) != ((1 << GAME_NORTH) | (1 << GAME_SOUTH) | (1 << GAME_EAST))) return 61;',
+                '  state.room = ROOM_GUARD;',
+                '  if ((GameModel_Exits(&state) & (1 << GAME_WEST)) || !(GameModel_Exits(&state) & (1 << GAME_EAST))) return 43;',
+                '  state.gate_open = TRUE;',
+                '  if (!(GameModel_Exits(&state) & (1 << GAME_WEST))) return 44;',
+                '  state.room = ROOM_MONEY_GUARD;',
+                '  if (GameModel_Exits(&state) & ((1 << GAME_EAST) | (1 << GAME_SOUTH))) return 45;',
+                '  state.money_guard_paid = TRUE;',
+                '  if (!(GameModel_Exits(&state) & (1 << GAME_SOUTH))) return 46;',
+                '  state.room = ROOM_DOOR;',
+                '  state.items[ITEM_SAW] = ITEM_CARRIED;',
+                '  if (GameModel_Exits(&state) & (1 << GAME_NORTH)) return 47;',
+                '  if (GameModel_Command(&state, language, english ? "PUT SAW OUTLET" : "COLOQUE SERRA TOMADA") != RESULT_SAW_CONNECTED) return 48;',
+                '  if (GameModel_Command(&state, language, english ? "TURN ON SAW" : "LIGUE SERRA") != RESULT_SAW_POWERED) return 49;',
+                '  if (GameModel_Command(&state, language, english ? "CUT DOOR SAW" : "CORTE PORTA SERRA") != RESULT_DOOR_CUT) return 50;',
+                '  if (!(GameModel_Exits(&state) & (1 << GAME_NORTH))) return 51;',
+                '  if (GameModel_Command(&state, language, english ? "LEAVE SAW" : "SOLTE SERRA") != RESULT_DROPPED || state.saw_connected || state.saw_powered) return 52;',
+                '  if (GameModel_Command(&state, language, english ? "TAKE SAW" : "PEGUE SERRA") != RESULT_TAKEN) return 53;',
+                '  if (GameModel_Command(&state, language, english ? "TURN ON SAW" : "LIGUE SERRA") != RESULT_SAW_NOT_CONNECTED) return 54;',
+                '  if (GameModel_Command(&state, language, english ? "PUT SAW OUTLET" : "COLOQUE SERRA TOMADA") != RESULT_SAW_CONNECTED) return 55;',
+                '  if (GameModel_Command(&state, language, english ? "TURN ON SAW" : "LIGUE SERRA") != RESULT_SAW_POWERED) return 56;',
+                '  if (GameModel_Command(&state, language, english ? "THROW SAW" : "JOGUE SERRA") != RESULT_LOST || state.saw_connected || state.saw_powered) return 57;',
+                '  state.items[ITEM_SAW] = ITEM_CARRIED;',
+                '  state.saw_connected = state.saw_powered = TRUE;',
+                '  if (GameModel_Command(&state, language, english ? "BREAK SAW" : "QUEBRE SERRA") != RESULT_BROKEN || state.saw_connected || state.saw_powered) return 58;',
+                '  state.room = ROOM_FIRE;',
+                '  if (GameModel_Exits(&state) & (1 << GAME_NORTH)) return 59;',
+                '  state.fire_out = TRUE;',
+                '  if (!(GameModel_Exits(&state) & (1 << GAME_NORTH))) return 60;',
                 '  GameModel_Init(&state);',
                 '  state.room = ROOM_EARTH;',
                 '  if (GameModel_Command(&state, language, directions[english][GAME_SOUTH]) != RESULT_EARTH_BLOCKS) return 14;',
@@ -204,6 +245,141 @@ class GameModelTest(unittest.TestCase):
                     check=True,
                 )
                 subprocess.run([str(binary), "en" if english else "pt"], check=True)
+
+    def test_room_names_and_debug_title(self):
+        with tempfile.TemporaryDirectory(prefix="alcatraz-rooms-") as directory:
+            work = Path(directory)
+            (work / "msxgl.h").write_text(
+                "#pragma once\n"
+                "typedef unsigned char u8;\ntypedef unsigned short u16;\n"
+                "typedef char c8;\ntypedef unsigned char bool;\n"
+                "#define TRUE 1\n#define FALSE 0\n"
+                "#define VDP_OP_IMP 0\n#define PRINT_MODE_BITMAP 0\n"
+                "void Print_SetColor(u8, u8);\n"
+                "void Print_SetPosition(u16, u16);\n"
+                "void Print_DrawText(const c8*);\n"
+                "void Print_SetBitmapFont(const u8*);\n"
+                "void Print_SetMode(u8);\n"
+                "void VDP_CommandWait(void);\n"
+                "void VDP_EnableDisplay(bool);\n"
+                "void VDP_SetPalette(const u8*);\n"
+                "void VDP_CommandHMMV(u16, u16, u16, u16, u8);\n",
+                encoding="ascii",
+            )
+            (work / "draw.h").write_text(
+                '#include "msxgl.h"\n'
+                "void Draw_FillBox(u16, u16, u16, u16, u8, u8);\n"
+                "void Draw_Line(u16, u16, u16, u16, u8, u8);\n"
+                "void Draw_Box(u16, u16, u16, u16, u8, u8);\n",
+                encoding="ascii",
+            )
+            (work / "test.c").write_text(
+                r"""
+#include <string.h>
+#include "game_ui.c"
+
+static u16 position;
+static u8 wall_color, floor_color, panel_seen, crack_seen;
+static char title[40], number[8];
+const u8 g_Font_MGL_Sample6[] = {0};
+
+void Draw_FillBox(u16 x, u16 y, u16 r, u16 b, u8 color, u8 op)
+{
+    (void)op;
+    if (x == 4 && y == 16 && r == 151 && b == 103) wall_color = color;
+    if (x == 4 && y == 82 && r == 151 && b == 103) floor_color = color;
+    if (x == 10 && y == 34 && r == 39 && b == 54) panel_seen = 1;
+    title[0] = number[0] = 0;
+}
+void Draw_Line(u16 x, u16 y, u16 r, u16 b, u8 color, u8 op)
+{
+    (void)color; (void)op;
+    if (x == 20 && y == 32 && r == 24 && b == 40) crack_seen = 1;
+}
+void Draw_Box(u16 x, u16 y, u16 r, u16 b, u8 color, u8 op)
+{ (void)x; (void)y; (void)r; (void)b; (void)color; (void)op; }
+void Print_SetColor(u8 color, u8 background) { (void)color; (void)background; }
+void Print_SetPosition(u16 x, u16 y) { (void)y; position = x; }
+void Print_SetBitmapFont(const u8* font) { (void)font; }
+void Print_SetMode(u8 mode) { (void)mode; }
+void VDP_CommandWait(void) {}
+void VDP_EnableDisplay(bool enabled) { (void)enabled; }
+void VDP_SetPalette(const u8* colors) { (void)colors; }
+void VDP_CommandHMMV(u16 x, u16 y, u16 w, u16 h, u8 color)
+{ (void)x; (void)y; (void)w; (void)h; (void)color; }
+u8 GameModel_Exits(const GameState* state) { (void)state; return 0; }
+bool GameModel_IsFatal(GameResult result) { (void)result; return FALSE; }
+bool GameModel_IsVisited(const GameState* state, u8 room)
+{ (void)state; (void)room; return FALSE; }
+c8 GameMap_Passage(u8 room, GameDirection direction)
+{ (void)room; (void)direction; return '1'; }
+void Print_DrawText(const c8* value)
+{
+    if (position == 86) strcpy(title, value);
+    if (position == 220) strcpy(number, value);
+}
+
+int main(void)
+{
+    GameState state = {0};
+    int room, language;
+    for (room = 1; room <= GAME_ROOM_COUNT; ++room)
+        for (language = LANGUAGE_PORTUGUESE; language <= LANGUAGE_ENGLISH; ++language)
+        {
+            const char* name = room_name(room, (Language)language);
+            if (!name || !*name || strlen(name) > 22 || strpbrk(name, "0123456789"))
+                return 1;
+        }
+    if (strcmp(room_name(ROOM_MATCHES, LANGUAGE_PORTUGUESE), "CAPELA") ||
+        strcmp(room_name(ROOM_BONE, LANGUAGE_ENGLISH), "MORGUE") ||
+        strcmp(room_name(ROOM_WATER, LANGUAGE_PORTUGUESE), "COZINHA") ||
+        strcmp(room_name(ROOM_PRISONER, LANGUAGE_ENGLISH), "WEST CELL"))
+        return 2;
+    state.room = ROOM_PRISONER;
+    GameUI_RoomTitle(&state, LANGUAGE_PORTUGUESE);
+    if (strcmp(title, "CELA OESTE") || *number) return 3;
+    state.room_revealed = TRUE;
+    GameUI_RoomTitle(&state, LANGUAGE_ENGLISH);
+    if (strcmp(title, "WEST CELL") || strcmp(number, "R064")) return 4;
+    state.room = 140;
+    GameUI_RoomTitle(&state, LANGUAGE_ENGLISH);
+    if (strcmp(number, "R140")) return 5;
+    state.room_revealed = FALSE;
+    GameUI_RoomTitle(&state, LANGUAGE_ENGLISH);
+    if (*number) return 6;
+    state.room = 50;
+    GameUI_Scene(&state, LANGUAGE_ENGLISH);
+    if (wall_color != MORTAR || floor_color != PANEL || !panel_seen || crack_seen) return 7;
+    panel_seen = crack_seen = 0;
+    state.room = 51;
+    GameUI_Scene(&state, LANGUAGE_ENGLISH);
+    if (wall_color != BRICK_LIGHT || floor_color != FLOOR_LIGHT || panel_seen || !crack_seen) return 8;
+    panel_seen = crack_seen = 0;
+    state.room = 52;
+    GameUI_Scene(&state, LANGUAGE_ENGLISH);
+    if (wall_color != BRICK || floor_color != FLOOR || panel_seen || crack_seen) return 9;
+    state.room = 51;
+    GameUI_Scene(&state, LANGUAGE_ENGLISH);
+    if (wall_color != BRICK_LIGHT || !crack_seen) return 10;
+    state.room = ROOM_CELL;
+    GameUI_Scene(&state, LANGUAGE_ENGLISH);
+    if (wall_color != BRICK || floor_color != FLOOR) return 11;
+    state.room = ROOM_COURTYARD;
+    GameUI_Scene(&state, LANGUAGE_ENGLISH);
+    if (wall_color != BRICK || floor_color != FLOOR) return 12;
+    return 0;
+}
+""",
+                encoding="ascii",
+            )
+            binary = work / "test-room-names.exe"
+            subprocess.run(
+                ["gcc", "-std=c99", "-Wall", "-Wextra", "-Werror",
+                 "-I", str(work), "-I", str(ROOT / "src"),
+                 str(work / "test.c"), "-o", str(binary)],
+                check=True,
+            )
+            subprocess.run([str(binary)], check=True)
 
 
 if __name__ == "__main__":

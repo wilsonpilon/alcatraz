@@ -50,6 +50,14 @@ proc fail {message} {
 	exit
 }
 
+proc bgerror {message} {
+	set file [open [file join $::output "$::case.log"] w]
+	puts $file "FAIL Tcl error: $message"
+	puts $file $::errorInfo
+	close $file
+	exit
+}
+
 proc leave {} {
 	keymatrixdown 7 0x04
 	after time 0.3 {keymatrixup 7 0x04}
@@ -63,7 +71,7 @@ proc leave {} {
 }
 
 set font [read_font g_Font_MGL_Sample6]
-set title_font [read_font g_Font_MGL_Std1]
+set title_font $font
 after time 5 {screenshot -raw [file join $::output state-5.png]}
 after time 15 {screenshot -raw [file join $::output state-15.png]}
 after time 32 {
@@ -156,7 +164,7 @@ proc diagnostic {} {
 	}
 	if {$::case eq "en-nofm"} {
 		if {![text_matches $image $::font 4 32 142 "REQUIREMENTS NOT MET"] ||
-			![text_matches $image $::font 3 181 112 "FAIL"]} {
+			![text_matches $image $::font 3 181 101 "FAIL"]} {
 			fail "falha de FM em ingles"
 		}
 		keymatrixdown 7 0x80
@@ -190,6 +198,14 @@ proc check_missing {} {
 }
 
 proc check_title {} {
+	if {[debug read {PSG regs} 8] == 0} {
+		if {![info exists ::title_retries]} {set ::title_retries 0}
+		if {[incr ::title_retries] < 200} {
+			after time 0.1 check_title
+			return
+		}
+		fail "musica de abertura nao iniciou"
+	}
 	set image [debug read_block VRAM 0 27136]
 	set file [open [file join $::output .. opening_palette.h] r]
 	set palette [read $file]
@@ -214,6 +230,11 @@ proc check_game {} {
 	set image [debug read_block VRAM 0 27136]
 	if {![text_matches $image $::font 9 8 2 "ALCATRAZ  /  CELL"] ||
 		![text_matches $image $::font 9 8 119 "YOU ARE IN YOUR CELL."]} {
+		if {![info exists ::game_retries]} {set ::game_retries 0}
+		if {[incr ::game_retries] < 100} {
+			after time 0.2 check_game
+			return
+		}
 		fail "cela inicial em ingles"
 	}
 	leave

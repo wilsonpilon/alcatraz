@@ -111,9 +111,11 @@ typedef struct
 	bool escaped;
 	u8 visited[(GAME_ROOM_COUNT + 7) / 8];
 	bool map_revealed;
+	bool room_revealed;
 } GameState;
 
 bool GameModel_IsVisited(const GameState* state, u8 room);
+u8 GameModel_Exits(const GameState* state);
 
 typedef enum
 {
@@ -204,6 +206,7 @@ typedef enum
 	RESULT_NO_DOOR,
 	RESULT_ASPHYXIA,
 	RESULT_INPUT_FULL,
+	RESULT_CONVERSATION,
 	RESULT_UNKNOWN
 } GameResult;
 

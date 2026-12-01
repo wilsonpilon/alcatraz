@@ -3,6 +3,7 @@
 const fs = require("fs");
 const path = require("path");
 const { spawnSync } = require("child_process");
+const createOpeningTrack = require("./opening_music");
 
 const root = path.resolve(__dirname, "..");
 const versionPath = path.join(root, "version.json");
@@ -26,6 +27,20 @@ if (!fs.existsSync(builder)) {
     process.exit(1);
 }
 fs.mkdirSync(out, { recursive: true });
+const fontSource = fs.readFileSync(path.join(root, "MSXgl", "engine", "content",
+    "font", "font_mgl_sample6.h"), "utf8");
+const fontBody = fontSource.slice(fontSource.indexOf("{"), fontSource.lastIndexOf("}"))
+    .replace(/\/\*[\s\S]*?\*\/|\/\/[^\r\n]*/g, "");
+const font = (fontBody.match(/0x[0-9a-f]+/gi) || []).map(value => parseInt(value, 16));
+if (font.length !== 1540 || font[0] !== 0x88 || font[1] !== 0x68 ||
+    font[2] !== 0 || font[3] !== 0xBF) {
+    console.error("Formato inesperado da fonte MSXgl.");
+    process.exit(1);
+}
+const asciiFont = [font[0], font[1], 0x20, 0x7E, ...font.slice(4 + 0x20 * 8, 4 + 0x7F * 8)];
+fs.writeFileSync(path.join(out, "game_font.h"),
+    "// MSXgl sample6 font, Guillaume Blanchard, CC BY-SA; printable ASCII subset.\n" +
+    `const unsigned char g_Font_MGL_Sample6[] = { ${asciiFont.map(n => `0x${n.toString(16).padStart(2, "0")}`).join(", ")} };\n`);
 const binary = path.join(out, "alcatraz.com");
 const screen = path.join(out, "ALCATRAZ.SC5");
 const converted = path.join(out, "opening.tmp");
@@ -78,6 +93,28 @@ if (generator.error || generator.status !== 0 || !fs.existsSync(route)) {
     console.error(`Falha ao gerar a rota de debug: ${generator.error || generator.status}`);
     process.exit(1);
 }
+const audioDemoEvents = [
+    1, 7, 0x3E, 1, 8, 9, 2, 0x30, 0x10,
+    ...[[174, 0x80], [146, 0xA0], [130, 0xC0], [116, 0xE0], [103, 0x90], [87, 0xB0]]
+        .flatMap(([period, frequency]) => [
+            1, 0, period & 0xFF, 1, 1, period >> 8,
+            2, 0x10, frequency, 2, 0x20, 0x15, 0, 9
+        ]),
+    1, 8, 0, 2, 0x20, 0x05, 0, 6, 0xFF
+];
+if (audioDemoEvents.length + 8 <= 64 || audioDemoEvents.length > 0xFFFF ||
+    audioDemoEvents[audioDemoEvents.length - 1] !== 0xFF) {
+    console.error("A faixa de teste deve atravessar o buffer do player.");
+    process.exit(1);
+}
+const audioHeader = Buffer.alloc(8);
+audioHeader.write("ALCM", 0, "ascii");
+audioHeader[4] = 1;
+audioHeader[5] = 0;
+audioHeader.writeUInt16LE(audioDemoEvents.length, 6);
+fs.writeFileSync(path.join(out, "ALCATRAZ.MUS"),
+    Buffer.concat([audioHeader, Buffer.from(audioDemoEvents)]));
+fs.writeFileSync(path.join(out, "OPENING.MUS"), createOpeningTrack());
 const result = spawnSync(process.execPath, [builder], { cwd: root, stdio: "inherit" });
 if (result.error || result.status !== 0 || !fs.existsSync(binary)) {
     console.error(`Falha na compilacao: ${result.error || result.status}`);
@@ -89,7 +126,7 @@ fs.writeFileSync(versionPath, JSON.stringify(next, null, 2) + "\n");
 const disk = path.join(out, "disk");
 fs.rmSync(disk, { recursive: true, force: true });
 fs.mkdirSync(disk, { recursive: true });
-for (const name of ["alcatraz.com", "ALCATRAZ.SC5", "ALCATRAZ.DBG", "MSXDOS2.SYS", "COMMAND2.COM"]) {
+for (const name of ["alcatraz.com", "ALCATRAZ.SC5", "ALCATRAZ.DBG", "ALCATRAZ.MUS", "OPENING.MUS", "MSXDOS2.SYS", "COMMAND2.COM"]) {
     const source = path.join(out, name);
     if (fs.existsSync(source))
         fs.copyFileSync(source, path.join(disk, name));

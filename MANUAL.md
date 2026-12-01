@@ -4,7 +4,10 @@
 até a fuga pelo poço em R084, com comandos e inventário bilíngues. O desvio
 O5 da pá e do dinheiro também está implementado. Armadilhas letais encerram
 a partida e oferecem reinício; exploração alternativa adicional, salvamento
-e música ainda não foram implementados.
+e músicas das salas ainda não foram implementados. A abertura toca um tema
+original em rock instrumental; o player PSG+FM aceita faixas ALCM v1 lidas do
+disco. Efeitos acompanham ações, passos, objetos, conversas sintetizadas,
+a serra, morte e fuga.
 
 ## A aventura
 
@@ -25,16 +28,17 @@ placas. Ainda não há certificação em hardware real.
 
 ## Como iniciar a versão atual
 
-No MSX-DOS 2, coloque `ALCATRAZ.COM`, `ALCATRAZ.SC5` (e, opcionalmente,
-`ALCATRAZ.DBG`, usado só pelo comando oculto `DEBUG AUTO`) no diretório atual e
-execute:
+No MSX-DOS 2, coloque `ALCATRAZ.COM`, `ALCATRAZ.SC5` e `OPENING.MUS` no
+diretório atual. `ALCATRAZ.DBG` é opcional e usado só pelo comando oculto
+`DEBUG AUTO`. Execute:
 
 ```text
 ALCATRAZ
 ```
 
 O arquivo SC5 deve ser o distribuído com o executável. O pacote não inclui
-arquivos de sistema do MSX-DOS. Para compilar ou usar o disco de testes com
+arquivos de sistema do MSX-DOS. A ausência ou leitura inválida de `OPENING.MUS`
+é indicada na abertura. Para compilar ou usar o disco de testes com
 openMSX, consulte as instruções do [README](README.md).
 
 1. Depois das verificações mínimas de DOS e modelo, a seleção de idioma
@@ -54,10 +58,25 @@ metade inferior ficam a descrição ou resposta e a entrada de texto. Digite
 um comando e pressione **Enter**; **Backspace** apaga a última letra. A
 entrada aceita letras e espaços, até 30 caracteres. **Esc** retorna ao DOS;
 não há salvamento.
+Digite **REINICIAR** (em inglês, **RESTART**) para voltar à cela inicial,
+limpar inventário, progresso e mapa visitado e desativar os cheats e o áudio
+de diagnóstico, sem sair do jogo.
+**REBOOT** recomeça na seleção de idioma, seguida pelo diagnóstico e pela
+abertura; a nova partida também começa sem progresso nem cheats.
+O cabeçalho mostra o nome do ambiente ou da ala; corredores de uma mesma ala
+podem compartilhar o nome. Digite **DEBUG ROOM** para mostrar o número interno
+da sala, ou novamente para ocultá-lo. `REINICIAR` e `REBOOT` ocultam o número.
+Os nomes são uma interpretação do remake, não nomes atribuídos pelo BASIC.
+Nos corredores, a iluminação alterna entre três níveis; rachaduras e quadros
+de recados variam conforme a sala. Ações produzem efeitos PSG+FM, incluindo
+grades, tecido, corda e conversas sintetizadas.
 
 Use **N, S, L, O** ou as setas para norte, sul, leste e oeste; também são
 aceitos os nomes completos. Da cela R079, oeste leva às grades e ao guarda
 em R078. A passagem oeste dali leva a R077 depois que as grades forem abertas.
+O painel mostra as direções atualmente transitáveis em `SAIDAS` (`EXITS` em
+inglês); bloqueios, caminhos fatais e salas não implementadas ficam fora da
+lista. As saídas são atualizadas quando as condições da sala mudam.
 A partir de R077, siga N, N, L, L, L, S até as grades de R066; abra-as com a
 chave e siga O, O até R064. De R064, siga L, L, N, N, N para chegar à serra
 em R024. Continue S, S, O, O, O, S, S, S, L até o guarda em R092; dê-lhe
@@ -99,6 +118,7 @@ bebida, e certas ações contra pessoas podem ser fatais.
 | `PUXE CORDA` | `PULL ROPE` | Puxar a corda. |
 | `ABRA GRADES CHAVE` | `OPEN BARS KEYS` | Abrir as grades com a chave disponível. |
 | `PEGUE COBERTOR` | `TAKE BLANKET` | Pegar o cobertor em R064. |
+| `FALE COM PRESIDIARIO` | `TALK TO PRISONER` | Conversar com o preso em R064, sem alterar o progresso. |
 | `DE COMIDA PRESIDIARIO` | `GIVE FOOD PRISONER` | Trocar comida por dinheiro em R064. |
 | `PEGUE SERRA` | `TAKE SAW` | Pegar a serra em R024. |
 | `PEGUE PA` | `TAKE SHOVEL` | Pegar a pá em R040. |
@@ -144,6 +164,10 @@ da lanterna antes de deixá-la; ela será usada no gravador. O segundo portão
 em R066 exige a chave. Em R092, a saída leste continua indisponível: leva à
 cadeira elétrica.
 
+Ao conectar a serra, ouve-se um clique; ao ligá-la, o motor continua soando,
+e o corte da porta produz um efeito próprio. Soltar a serra ou sair da sala
+desliga e desconecta o motor.
+
 Como na listagem BASIC, amarrar a corda às grades confirma a ação sem
 retirá-la do inventário nem ser obrigatório para jogá-la.
 
@@ -157,7 +181,7 @@ implementadas.
 No BASIC original, objetos podem ser carregados e deixados em uma posição para
 serem encontrados depois; o limite original é de seis objetos carregados.
 O remake aplica o mesmo limite e permite deixar e recuperar objetos nas salas
-implementadas. Os desvios e quebra-cabeças fora do percurso O1–O4 permanecem
+implementadas. Há um desvio pela pá e terra; outras alternativas permanecem
 em desenvolvimento.
 
 ## Mapa e dicas

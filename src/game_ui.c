@@ -98,51 +98,87 @@ static bool door_is_open(const GameState* state)
 	return state->door_open;
 }
 
-static void room_title(const GameState* state, Language language)
+static const c8* room_name(u8 room, Language language)
 {
-	c8 title[16];
-	u8 room = state->room;
-	const c8* value;
-
-	if (room == ROOM_CELL)
-		value = language == LANGUAGE_ENGLISH ? "ALCATRAZ  /  CELL" : "ALCATRAZ  /  CELA";
-	else if (room == ROOM_GUARD)
-		value = language == LANGUAGE_ENGLISH ? "ALCATRAZ  /  BARS" : "ALCATRAZ  /  GRADES";
-	else if (room == ROOM_CORRIDOR)
-		value = language == LANGUAGE_ENGLISH ? "ALCATRAZ  /  CORRIDOR" : "ALCATRAZ  /  CORREDOR";
-	else
+	bool en = language == LANGUAGE_ENGLISH;
+	switch (room)
 	{
-		title[0] = 'A'; title[1] = 'L'; title[2] = 'C'; title[3] = 'A';
-		title[4] = 'T'; title[5] = 'R'; title[6] = 'A'; title[7] = 'Z';
-		title[8] = ' '; title[9] = '/'; title[10] = ' ';
-		title[11] = 'R'; title[12] = '0' + room / 100;
-		title[13] = '0' + (room / 10) % 10;
-		title[14] = '0' + room % 10; title[15] = 0;
-		text(8, 2, title, WHITE, RED);
-		return;
+	case ROOM_CELL: return en ? "CELL" : "CELA";
+	case ROOM_GUARD: return en ? "BARS" : "GRADES";
+	case ROOM_CORRIDOR: return en ? "CORRIDOR" : "CORREDOR";
+	case ROOM_PRISONER: return en ? "WEST CELL" : "CELA OESTE";
+	case ROOM_SAW: return en ? "WORKSHOP" : "OFICINA";
+	case ROOM_DOOR: return en ? "SAW DOOR" : "PORTA DA SERRA";
+	case ROOM_MONEY_GUARD: return en ? "GUARD POST" : "POSTO DA GUARDA";
+	case ROOM_LIGHT_BEAM: return en ? "LIGHT BEAM HALL" : "ALA DO FEIXE";
+	case ROOM_JAILER: return en ? "JAILER'S POST" : "POSTO DO CARCEREIRO";
+	case ROOM_WELL: return en ? "WELL" : "POCO";
+	case ROOM_BONE: return en ? "MORGUE" : "NECROTERIO";
+	case ROOM_WATER: return en ? "KITCHEN" : "COZINHA";
+	case ROOM_COURTYARD: return en ? "COURTYARD" : "PATIO";
+	case ROOM_FIRE: return en ? "BURNING WING" : "ALA INCENDIADA";
+	case ROOM_ALARM: return en ? "ALARM HALL" : "SALA DO ALARME";
+	case ROOM_DOGS: return en ? "KENNEL" : "CANIL";
+	case ROOM_NEWSPAPER_DOOR: return en ? "OLD DOOR" : "PORTA ANTIGA";
+	case ROOM_MATCHES: return en ? "CHAPEL" : "CAPELA";
+	case ROOM_NEWSPAPER: return en ? "LIBRARY" : "BIBLIOTECA";
 	}
-	text(8, 2, value, WHITE, RED);
+	if (room <= 42)
+		return en ? "NORTH WING" : "ALA NORTE";
+	if (room > 98)
+		return en ? "SOUTH WING" : "ALA SUL";
+	if ((room - 1) % 14 < 5)
+		return en ? "WEST WING" : "ALA OESTE";
+	if ((room - 1) % 14 > 9)
+		return en ? "EAST WING" : "ALA LESTE";
+	return en ? "CENTRAL WING" : "ALA CENTRAL";
+}
+
+void GameUI_RoomTitle(const GameState* state, Language language)
+{
+	c8 number[5];
+	u8 room = state->room;
+	fill(0, 0, 255, 12, RED);
+	text(8, 2, "ALCATRAZ  /  ", WHITE, RED);
+	text(86, 2, room_name(room, language), WHITE, RED);
+	if (state->room_revealed)
+	{
+		number[0] = 'R'; number[1] = '0' + room / 100;
+		number[2] = '0' + (room / 10) % 10;
+		number[3] = '0' + room % 10; number[4] = 0;
+		text(220, 2, number, GOLD, RED);
+	}
 }
 
 void GameUI_Scene(const GameState* state, Language language)
 {
 	u8 x, y;
-	fill(0, 0, 255, 12, RED);
-	room_title(state, language);
-	fill(4, 16, 151, 103, BRICK);
+	bool corridor = state->room != ROOM_CELL && state->room != ROOM_PRISONER &&
+		state->room != ROOM_COURTYARD;
+	u8 light = state->room % 3;
+	u8 wall = !corridor ? BRICK :
+		(light == 0 ? BRICK_LIGHT : light == 1 ? BRICK : MORTAR);
+	u8 mortar = wall == MORTAR ? INK : MORTAR;
+	u8 floor = !corridor ? FLOOR :
+		(light == 0 ? FLOOR_LIGHT : light == 1 ? FLOOR : PANEL);
+	u8 floor_lines = floor == FLOOR_LIGHT ? FLOOR : FLOOR_LIGHT;
+	GameUI_RoomTitle(state, language);
+	fill(4, 16, 151, 103, wall);
 	fill(4, 16, 151, 25, CEILING);
+	if (corridor && light == 0)
+		fill(68, 18, 78, 20, WHITE);
 	line(4, 25, 151, 25, STEEL);
 	for (y = 34; y <= 76; y += 9)
 	{
-		line(4, y, 151, y, MORTAR);
+		line(4, y, 151, y, mortar);
 		for (x = (y & 1) ? 13 : 4; x < 150; x += 24)
-			line(x, y - 8, x, y, MORTAR);
+			line(x, y - 8, x, y, mortar);
 	}
-	fill(4, 82, 151, 103, FLOOR);
-	line(4, 82, 151, 82, FLOOR_LIGHT);
-	line(4, 103, 55, 82, FLOOR_LIGHT);
-	line(100, 82, 151, 103, FLOOR_LIGHT);
-	line(4, 96, 151, 96, FLOOR_LIGHT);
+	fill(4, 82, 151, 103, floor);
+	line(4, 82, 151, 82, floor_lines);
+	line(4, 103, 55, 82, floor_lines);
+	line(100, 82, 151, 103, floor_lines);
+	line(4, 96, 151, 96, floor_lines);
 
 	if (state->room == ROOM_CELL)
 	{
@@ -167,12 +203,32 @@ void GameUI_Scene(const GameState* state, Language language)
 	}
 	else
 	{
+		if (corridor && state->room != ROOM_GUARD && state->room != ROOM_PRISONER_GATE)
+		{
+			if (state->room % 5 == 0)
+			{
+				fill(10, 34, 39, 54, BED);
+				Draw_Box(10, 34, 39, 54, INK, VDP_OP_IMP);
+				fill(14, 38, 24, 50, SHEET);
+				line(16, 41, 22, 41, INK);
+				line(28, 40, 35, 40, WHITE);
+				line(28, 45, 34, 45, WHITE);
+			}
+			else if (state->room % 5 == 1)
+			{
+				x = state->room & 7;
+				line(17 + x, 32, 21 + x, 40, INK);
+				line(21 + x, 40, 16 + x, 47, INK);
+				line(16 + x, 47, 24 + x, 58, INK);
+				line(21 + x, 40, 29 + x, 43, INK);
+			}
+		}
 		fill(48, 34, 98, 81, INK);
 		fill(54, 39, 92, 80, BLUE);
 		line(4, 26, 48, 34, STEEL);
 		line(151, 26, 98, 34, STEEL);
-		line(4, 82, 48, 81, FLOOR_LIGHT);
-		line(151, 82, 98, 81, FLOOR_LIGHT);
+		line(4, 82, 48, 81, floor_lines);
+		line(151, 82, 98, 81, floor_lines);
 		if (state->room == ROOM_GUARD || state->room == ROOM_CORRIDOR ||
 			state->room == ROOM_PRISONER_GATE)
 		{
@@ -521,13 +577,8 @@ static void description(const GameState* state, Language language)
 			"HA UM REVOLVER E UMA LANTERNA AQUI.";
 	else
 	{
-		objects[0] = 'R';
-		objects[1] = '0' + state->room / 100;
-		objects[2] = '0' + (state->room / 10) % 10;
-		objects[3] = '0' + state->room % 10;
-		objects[4] = 0;
-		text(8, 119, en ? "YOU ARE IN ROOM" : "VOCE ESTA NA SALA", WHITE, INK);
-		text(116, 119, objects, GOLD, INK);
+		text(8, 119, en ? "YOU ARE IN:" : "VOCE ESTA EM:", WHITE, INK);
+		text(92, 119, room_name(state->room, language), GOLD, INK);
 		word = 0;
 	}
 	if (word)
@@ -632,11 +683,37 @@ static void description(const GameState* state, Language language)
 	}
 }
 
+static void exits(const GameState* state, Language language)
+{
+	c8 line[24];
+	const c8* label = language == LANGUAGE_ENGLISH ? "EXITS:" : "SAIDAS:";
+	const c8* directions = language == LANGUAGE_ENGLISH ? "NSEW" : "NSLO";
+	u8 mask = GameModel_Exits(state);
+	u8 length = 0;
+	u8 i;
+	while (*label) line[length++] = *label++;
+	for (i = 0; i < 4; ++i)
+		if (mask & (1 << i))
+		{
+			line[length++] = ' ';
+			line[length++] = directions[i];
+		}
+	if (!mask)
+	{
+		label = language == LANGUAGE_ENGLISH ? " NONE" : " NENHUMA";
+		while (*label) line[length++] = *label++;
+	}
+	line[length] = 0;
+	text(8, 163, line, GOLD, INK);
+}
+
 void GameUI_Result(const GameState* state, Language language, GameResult result)
 {
 	bool en = language == LANGUAGE_ENGLISH;
 	const c8* message;
 	fill(4, 114, 251, 183, INK);
+	if (!GameModel_IsFatal(result) && result != RESULT_ESCAPED)
+		exits(state, language);
 	if (result == RESULT_LOOK || result == RESULT_EMPTY || result == RESULT_MOVED)
 	{
 		description(state, language);
@@ -682,6 +759,7 @@ void GameUI_Result(const GameState* state, Language language, GameResult result)
 	case RESULT_GATE_OPEN: message = en ? "THE BARS ARE OPEN!" : "AS GRADES ABRIRAM!"; break;
 	case RESULT_GATE_ALREADY: message = en ? "THE BARS ARE ALREADY OPEN." : "AS GRADES JA ESTAO ABERTAS."; break;
 	case RESULT_NO_PRISONER: message = en ? "THE INMATE IS NOT HERE." : "O PRESIDIARIO NAO ESTA AQUI."; break;
+	case RESULT_CONVERSATION: message = en ? "THE INMATE TALKS TO YOU." : "O PRESO CONVERSA COM VOCE."; break;
 	case RESULT_PRISONER_TRADE:
 		text(8, 119, en ? "THE INMATE TOOK THE FOOD" : "O PRESIDIARIO ACEITOU A COMIDA", WHITE, INK);
 		text(8, 130, en ? "AND GAVE YOU MONEY." : "E DEU DINHEIRO A VOCE.", WHITE, INK);
@@ -820,6 +898,47 @@ void GameUI_DebugFailure(Language language)
 		"AUTO ROUTE CHECK FAILED" : "FALHA NA ROTA AUTOMATICA", RED, INK);
 	text(8, 171, language == LANGUAGE_ENGLISH ?
 		"ESC: RETURN TO MANUAL PLAY" : "ESC: VOLTAR AO JOGO MANUAL", GOLD, INK);
+}
+
+void GameUI_AudioStatus(Language language, AudioError error, u8 mode)
+{
+	bool en = language == LANGUAGE_ENGLISH;
+	const c8* first;
+	const c8* second;
+
+	fill(4, 156, 251, 183, INK);
+	if (error == AUDIO_ERROR_OPEN)
+	{
+		first = en ? "MUSIC FILE COULD NOT BE OPENED" : "NAO FOI POSSIVEL ABRIR A MUSICA";
+		second = en ? "CHECK ALCATRAZ.MUS ON THE DISK" : "VERIFIQUE ALCATRAZ.MUS NO DISCO";
+	}
+	else if (error == AUDIO_ERROR_IO)
+	{
+		first = en ? "MUSIC DISK READ FAILED" : "FALHA AO LER MUSICA DO DISCO";
+		second = en ? "CHECK THE DISK AND TRY AGAIN" : "VERIFIQUE O DISCO E TENTE DE NOVO";
+	}
+	else if (error == AUDIO_ERROR_FORMAT)
+	{
+		first = en ? "MUSIC DATA IS INVALID" : "DADOS DA MUSICA INVALIDOS";
+		second = en ? "CHECK ALCATRAZ.MUS FORMAT" : "VERIFIQUE O FORMATO ALCATRAZ.MUS";
+	}
+	else if (mode == 1)
+	{
+		first = en ? "TEST MUSIC IS PLAYING" : "TESTE DE MUSICA TOCANDO";
+		second = en ? "TYPE DEBUG STOP TO END" : "DIGITE DEBUG STOP PARA PARAR";
+	}
+	else if (mode == 2)
+	{
+		first = en ? "TEST EFFECT IS PLAYING" : "EFEITO DE TESTE TOCANDO";
+		second = en ? "MOVE TO HEAR A STEP EFFECT" : "ANDE PARA OUVIR O EFEITO DE PASSO";
+	}
+	else
+	{
+		first = en ? "MUSIC STOPPED" : "MUSICA PARADA";
+		second = en ? "TYPE DEBUG MUSIC TO PLAY" : "DIGITE DEBUG MUSIC PARA TOCAR";
+	}
+	text(8, 160, first, error == AUDIO_ERROR_NONE ? GOLD : RED, INK);
+	text(8, 171, second, WHITE, INK);
 }
 
 void GameUI_Init(const GameState* state, Language language)

@@ -16,6 +16,7 @@ void main(void)
 {
 	DOS_Version version = { 0, 0 };
 	Language language;
+	u8 opening_status;
 
 	if (DOS_GetVersion(&version) < 2 || (version.Kernel >> 8) < 2)
 	{
@@ -29,12 +30,16 @@ void main(void)
 		DOS_Exit(1);
 		return;
 	}
-	if (!Language_Select(&language))
+	do
 	{
-		exit_to_dos(0);
-		return;
-	}
-	if (!Diagnostic_Run(language))
-		return;
-	exit_to_dos(Opening_Show(language));
+		if (!Language_Select(&language))
+		{
+			exit_to_dos(0);
+			return;
+		}
+		if (!Diagnostic_Run(language))
+			return;
+		opening_status = Opening_Show(language);
+	} while (opening_status == OPENING_REBOOT);
+	exit_to_dos(opening_status);
 }

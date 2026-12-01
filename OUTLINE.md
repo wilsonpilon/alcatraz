@@ -1,7 +1,7 @@
 # Alcatraz — visão de trabalho
 
-Documento vivo; decisões de design abaixo são propostas, não funcionalidades
-já implementadas.
+Documento vivo: o estado atual é resumido nas próximas seções; os registros
+de conversas e decisões preservam o contexto histórico de cada etapa.
 
 ## Premissa e impressões
 
@@ -37,17 +37,60 @@ terracota reservado, escolhido em harmonia com a fotografia. O modo suporta até
 linhas, mas a interface final e a necessidade de
 VRAM devem ser validadas antes de serem fixadas.
 
-A seleção de idioma abre o programa, em SCREEN 5, após as verificações mínimas.
-(Um logotipo de abertura inicial foi removido na versão 6.46 para liberar memória.)
-inglês; o diagnóstico e as telas seguintes respeitam a escolha. A intenção
-é que o jogo futuro também ofereça os dois idiomas.
+A seleção de português ou inglês abre o programa, em SCREEN 5, após as
+verificações mínimas. Diagnóstico, abertura, comandos e jogo respeitam a
+escolha. Um logotipo de abertura inicial foi removido na versão 6.46 para
+liberar memória. As salas têm nomes; corredores variam entre três níveis de
+luz e podem apresentar rachaduras ou quadros de recados.
 
 ## Som e narrativa
 
-Proposta: blues triste do Delta do Mississippi, com alternativa mais pesada
-próxima do heavy metal; experimentar uma combinação atmosférica. FM é a base,
-PSG complementa. Compor material original e estudar silêncio,
-repetição e efeitos; não presumir uma época histórica para a narrativa.
+A direção desejada evoca a época de Frank Morris, no início dos anos 1960,
+com rock americano instrumental, sombrio e triste. FM é a base e PSG
+complementa. O player PSG+FM lê eventos em blocos pequenos;
+`OPENING.MUS` contém o tema original de abertura e `ALCATRAZ.MUS` é apenas
+uma faixa técnica de teste. Sons acompanham ações, passos, objetos, conversas
+sintetizadas e estados da serra. As músicas das salas ainda serão compostas.
+
+### Formato de faixa ALCM v1
+
+Arquivos `.MUS` usam o identificador ASCII `ALCM` e versão 1. O formato foi
+definido para streaming direto do disco, sem carregar a faixa inteira.
+A abertura é uma exceção: até 5.632 bytes de eventos são carregados na área
+temporária de VRAM da tela de título antes da reprodução, eliminando acessos
+ao disco durante a música. As demais faixas continuam usando streaming.
+O tema de abertura usa 34 quadros por batida, cerca de 88 BPM em 50 Hz ou
+106 BPM em 60 Hz.
+
+| Offset | Tamanho | Campo | Valor |
+|---:|---:|---|---|
+| 0 | 4 | Assinatura | `ALCM` |
+| 4 | 1 | Versão | `01` |
+| 5 | 1 | Flags reservadas | `00` |
+| 6 | 2 | Tamanho do fluxo | UInt16 little-endian, sem o cabeçalho |
+
+O fluxo deve ter de 1 a 65.535 bytes e terminar exatamente com `FF`; bytes
+extras, comprimento divergente e comandos truncados são erros de formato.
+
+| Opcode | Argumentos | Significado |
+|---:|---|---|
+| `00` | `quadros` (1–255) | Espera esse número de chamadas do player |
+| `01` | `registrador`, `valor` | Escreve um registrador PSG |
+| `02` | `registrador`, `valor` | Escreve um registrador MSX-MUSIC/FM |
+| `FF` | nenhum | Fim da faixa; deve ser o último byte |
+
+Os eventos são processados em ordem. Eventos sem espera entre eles são
+aplicados no mesmo passo do player, até o limite de 32 comandos por chamada;
+o restante continua na chamada seguinte. O argumento `loop` de
+`Audio_PlayMusic` decide se `FF` encerra a reprodução ou volta ao primeiro
+evento. Não há marcador de loop no arquivo.
+
+Para preservar os canais de efeitos e o teclado, PSG aceita os registradores
+0–9, exceto 4 e 5; ao escrever no mixer (7), os bits do canal C e a direção
+das portas de I/O são preservados.
+FM aceita 0x00–0x3F, exceto ritmo (0x0E) e frequência, controle e instrumento
+do canal 9 (0x18, 0x28 e 0x38). Assim, as faixas usam PSG A/B e FM canais 1–8;
+PSG C e FM canal 9 ficam reservados para efeitos.
 
 ## Plataforma e limitações
 
@@ -60,10 +103,13 @@ Dispositivos incompatíveis recebem indicação e não iniciam o jogo. O percurs
 O1–O4, da cela em R079 até a fuga pelo poço em R084, está implementado.
 O5 começou com o desvio da pá/terra até o dinheiro em R140; R093 permanece
 inacessível. As principais armadilhas letais encerram a partida e permitem
-reiniciar; outras ações laterais ainda não foram implementadas. Há um build de
-debug separado que percorre a solução de `RESOLVE.md`, verifica cada resultado
-e sala, pausa em cada sala nova e permite assumir o controle manual com Esc.
-O percurso visual pelo openMSX ainda precisa ser executado.
+reiniciar; outras ações laterais ainda não foram implementadas. O comando
+`DEBUG AUTO`, integrado ao executável, usa `ALCATRAZ.DBG` para percorrer a
+solução de `RESOLVE.md`, verificar resultados e salas e permitir assumir o
+controle com Esc. O percurso completo passou em build anterior; no atual, o
+teste automatizado da interface apresenta falha de temporização e precisa
+ser revisto. `REINICIAR` limpa o progresso e os cheats, e `REBOOT` retorna
+à seleção de idioma.
 
 ## Segmentação proposta
 
@@ -75,7 +121,7 @@ O percurso visual pelo openMSX ainda precisa ser executado.
    testes focados e comparação com o original.
 4. **Apresentação:** identidade visual, interface em painéis e cenas;
    protótipo medido quanto a memória e tempo de desenho.
-5. **Áudio:** protótipos musicais originais, FM + PSG.
+5. **Áudio:** compor e integrar música original em faixas ALCM v1, FM + PSG.
 6. **Integração:** percursos, regressões, acessibilidade da leitura, testes em
    diferentes configurações e hardware real; empacotamento e distribuição.
 
@@ -99,8 +145,8 @@ O usuário aprovou a construção gradual do mapa, identificada pelos marcos:
   cadeira elétrica, permanece inacessível.
 - **O4 — Fuga completa:** seguir [RESOLVE.md](https://github.com/wilsonpilon/alcatraz/blob/main/RESOLVE.md) até o poço e a vitória.
   **Concluído:** percurso implementado e testado no modelo em português e
-  inglês; R093 permanece inacessível e as cenas O4 ainda não têm teste
-  automatizado no openMSX.
+  inglês; R093 permanece inacessível. A rota visual foi validada em build
+  anterior, mas precisa de nova validação no build atual.
 - **O5 — Exploração completa:** acrescentar desvios, armadilhas, alternativas
   e melhorias visuais; verificar a aventura completa. **Validado:** a rota
   completa de RESOLVE.md roda na interface do openMSX via `DEBUG AUTO`, de
@@ -303,5 +349,10 @@ ABRA PORTA, AMARRE CORDA CAMA, COLOQUE LENCOL CAMA, COLOQUE AGUA FOGO), o pátio
 (E2, já coberto pela rota) e a revisão visual (E3, incluindo novos ícones 8x8 dos
 22 itens) foram concluídos. O logotipo de abertura inicial foi removido (6.46),
 liberando ~6 KB de pilha/dados, e o requisito de mapper foi retirado: o jogo usa
-apenas 64 KB de RAM. Próxima fase: som e música (player PSG+FM próprio, música
-lida de arquivo em disco, efeitos de uso de objetos).
+apenas 64 KB de RAM. Player PSG+FM lê faixas em blocos de 64 bytes; efeitos
+de ações, movimento, morte e fuga usam canais reservados. O teste openMSX
+confirma atividade nos dois chips, recarga do buffer e efeitos PSG+FM. No
+build 6.71, `s__HEAP` começa em 0xD5CC, restando 1.338 bytes até o topo da
+TPA (0xDB06), compartilhados com a pilha e o buffer de texto. Formato ALCM v1
+definido e validado; tema original de abertura integrado. Próxima fase:
+compor as músicas das salas e revisar o teste da rota completa.

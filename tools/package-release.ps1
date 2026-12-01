@@ -16,6 +16,7 @@ $files = @(
     'out\alcatraz.com'
     'out\ALCATRAZ.SC5'
     'out\ALCATRAZ.DBG'
+    'out\OPENING.MUS'
     'README.md'
     'MANUAL.md'
     'OUTLINE.md'
@@ -31,5 +32,24 @@ $files = @(
     $file
 }
 
+$images = @('idioma.png', 'requisitos.png', 'abertura.png', 'cela.png', 'mapa-parcial.png') |
+    ForEach-Object {
+        $file = Join-Path $root "docs\img\$_"
+        if (-not (Test-Path -LiteralPath $file -PathType Leaf)) {
+            throw "Imagem necessaria ausente: $file"
+        }
+        $file
+    }
+
 Compress-Archive -LiteralPath $files -DestinationPath $OutputPath
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+$archive = [System.IO.Compression.ZipFile]::Open($OutputPath, [System.IO.Compression.ZipArchiveMode]::Update)
+try {
+    foreach ($image in $images) {
+        $entry = 'docs/img/' + [IO.Path]::GetFileName($image)
+        [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $image, $entry) | Out-Null
+    }
+} finally {
+    $archive.Dispose()
+}
 Write-Host "Pacote criado: $OutputPath"

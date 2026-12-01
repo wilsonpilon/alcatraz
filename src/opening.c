@@ -1,4 +1,5 @@
 #include "opening.h"
+#include "audio.h"
 #include "diagnostic.h"
 #include "dos.h"
 #include "draw.h"
@@ -9,7 +10,7 @@
 
 extern const u8 g_Font_MGL_Sample6[];
 
-#define BUFFER_SIZE 1024
+#define BUFFER_SIZE 512
 static u8 g_Buffer[BUFFER_SIZE];
 
 bool LoadSC5(const c8* filename)
@@ -86,8 +87,40 @@ static bool show_title(Language language)
 	return TRUE;
 }
 
+static void show_opening_audio_error(Language language, AudioError error)
+{
+	const c8* message;
+	if (error == AUDIO_ERROR_OPEN)
+		message = language == LANGUAGE_ENGLISH ?
+			"CHECK OPENING.MUS" : "VERIFIQUE OPENING.MUS";
+	else if (error == AUDIO_ERROR_IO)
+		message = language == LANGUAGE_ENGLISH ?
+			"OPENING MUSIC READ ERROR" : "ERRO AO LER MUSICA";
+	else if (error == AUDIO_ERROR_CAPACITY)
+		message = language == LANGUAGE_ENGLISH ?
+			"OPENING MUSIC TOO LARGE" : "MUSICA GRANDE DEMAIS";
+	else
+		message = language == LANGUAGE_ENGLISH ?
+			"INVALID OPENING MUSIC DATA" : "DADOS DA MUSICA INVALIDOS";
+	Print_SetColor(OPENING_ACCENT, OPENING_BLACK);
+	Print_SetPosition(50, 168);
+	Print_DrawText(message);
+	VDP_CommandWait();
+}
+
+static void update_title_music(Language language, bool* error_reported)
+{
+	Audio_Update();
+	if (!*error_reported && Audio_GetError() != AUDIO_ERROR_NONE)
+	{
+		show_opening_audio_error(language, Audio_GetError());
+		*error_reported = TRUE;
+	}
+}
+
 u8 Opening_Show(Language language)
 {
+	bool audio_error_reported = FALSE;
 	VDP_EnableDisplay(FALSE);
 	if (!LoadSC5("ALCATRAZ.SC5"))
 	{
@@ -101,7 +134,7 @@ u8 Opening_Show(Language language)
 		VDP_EnableDisplay(TRUE);
 		while (!Keyboard_IsKeyPressed(KEY_ESC))
 			Halt();
-		return 1;
+		return OPENING_ERROR;
 	}
 	VDP_SetPalette(g_opening_palette);
 	/* Keep clean text bands in the off-screen page at y + 256. */
@@ -110,17 +143,56 @@ u8 Opening_Show(Language language)
 	VDP_CommandWait();
 	VDP_EnableDisplay(TRUE);
 	if (!show_title(language))
-		return 0;
+		return OPENING_EXIT;
+	Audio_Initialize();
+	VDP_CommandHMMM(35, 166, 35, 422, 188, 12);
+	VDP_CommandWait();
+	Draw_FillBox(35, 166, 222, 177, OPENING_BLACK, VDP_OP_IMP);
+	VDP_CommandWait();
+	Print_SetColor(OPENING_WHITE, OPENING_BLACK);
+	Print_SetPosition(50, 168);
+	Print_DrawText(language == LANGUAGE_ENGLISH ?
+		"LOADING MUSIC..." : "CARREGANDO MUSICA...");
+	VDP_CommandWait();
+	if (!Audio_PlayMusic("OPENING.MUS", TRUE) ||
+		!Audio_CacheMusic(g_Buffer, sizeof(g_Buffer)))
+	{
+		VDP_CommandHMMM(35, 422, 35, 166, 188, 12);
+		VDP_CommandWait();
+		show_opening_audio_error(language, Audio_GetError());
+		audio_error_reported = TRUE;
+	}
+	else
+	{
+		VDP_CommandHMMM(35, 422, 35, 166, 188, 12);
+		VDP_CommandWait();
+	}
 	while (Keyboard_IsKeyPressed(KEY_SPACE) && !Keyboard_IsKeyPressed(KEY_ESC))
+	{
+		update_title_music(language, &audio_error_reported);
 		Halt();
+	}
 	while (!Keyboard_IsKeyPressed(KEY_SPACE) && !Keyboard_IsKeyPressed(KEY_ESC))
+	{
+		update_title_music(language, &audio_error_reported);
 		Halt();
+	}
+	Audio_StopMusic();
 	if (Keyboard_IsKeyPressed(KEY_ESC))
-		return 0;
+	{
+		Audio_Shutdown();
+		return OPENING_EXIT;
+	}
 	VDP_CommandHMMM(0, 276, 0, 20, 256, 19);
 	VDP_CommandHMMM(0, 437, 0, 181, 256, 15);
 	VDP_CommandWait();
 	if (OpeningShots_Play())
-		Game_Run(language);
-	return 0;
+	{
+		Audio_Shutdown();
+		if (Game_Run(language))
+			return OPENING_REBOOT;
+	}
+	else
+		Audio_Shutdown();
+	return OPENING_EXIT;
 }

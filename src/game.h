@@ -2,4 +2,4 @@
 
 #include "language.h"
 
-void Game_Run(Language language);
+bool Game_Run(Language language);

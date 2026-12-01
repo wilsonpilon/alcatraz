@@ -70,6 +70,7 @@ void GameModel_Init(GameState* state)
 	state->earth_dug = FALSE;
 	state->escaped = FALSE;
 	state->map_revealed = FALSE;
+	state->room_revealed = FALSE;
 	for (i = 0; i < sizeof(state->visited); ++i)
 		state->visited[i] = 0;
 	mark_visited(state, ROOM_CELL);
@@ -156,7 +157,7 @@ static c8 current_passage(const GameState* state, GameDirection direction)
 	return passage;
 }
 
-static GameResult move(GameState* state, GameDirection direction)
+static GameResult check_move(const GameState* state, GameDirection direction)
 {
 	c8 passage = current_passage(state, direction);
 	u8 destination = GameMap_Destination(state->room, direction);
@@ -203,8 +204,28 @@ static GameResult move(GameState* state, GameDirection direction)
 		state->items[ITEM_LANTERN] != ITEM_CARRIED) &&
 		passage != 'A' && passage != 'D')
 		return RESULT_UNBUILT;
-	state->room = destination;
-	mark_visited(state, destination);
+	return RESULT_MOVED;
+}
+
+u8 GameModel_Exits(const GameState* state)
+{
+	u8 direction;
+	u8 exits = 0;
+	for (direction = GAME_NORTH; direction <= GAME_WEST; ++direction)
+	{
+		if (check_move(state, (GameDirection)direction) == RESULT_MOVED)
+			exits |= 1 << direction;
+	}
+	return exits;
+}
+
+static GameResult move(GameState* state, GameDirection direction)
+{
+	GameResult result = check_move(state, direction);
+	if (result != RESULT_MOVED)
+		return result;
+	state->room = GameMap_Destination(state->room, direction);
+	mark_visited(state, state->room);
 	state->saw_connected = FALSE;
 	state->saw_powered = FALSE;
 	return RESULT_MOVED;
@@ -290,6 +311,18 @@ GameResult GameModel_Command(GameState* state, Language language, const c8* inpu
 		*target++ = 0;
 	else
 		target = 0;
+
+	if (equals(command, "FALE", "TALK", language))
+	{
+		if (target && equals(object, "COM", "TO", language))
+			object = target;
+		else if (target)
+			return RESULT_UNKNOWN;
+		if (person_kind(object, language) == PERSON_PRISONER)
+			return person_present(state, PERSON_PRISONER) ?
+				RESULT_CONVERSATION : RESULT_NO_PRISONER;
+		return RESULT_UNKNOWN;
+	}
 
 	if (!target)
 	{
@@ -735,6 +768,11 @@ GameResult GameModel_Command(GameState* state, Language language, const c8* inpu
 		if (state->items[item] != ITEM_CARRIED)
 			return RESULT_NOT_CARRIED;
 		state->items[item] = state->room;
+		if (item == ITEM_SAW)
+		{
+			state->saw_connected = FALSE;
+			state->saw_powered = FALSE;
+		}
 		return RESULT_DROPPED;
 	}
 	if (!visible(state, item))
@@ -825,15 +863,16 @@ GameResult GameModel_Command(GameState* state, Language language, const c8* inpu
 		state->items[item] = ITEM_ABSENT;
 		return RESULT_BAD_FOOD;
 	}
-	if (equals(command, "JOGUE", "THROW", language))
+	if (equals(command, "JOGUE", "THROW", language) ||
+		equals(command, "QUEBRE", "BREAK", language))
 	{
 		state->items[item] = ITEM_ABSENT;
-		return RESULT_LOST;
-	}
-	if (equals(command, "QUEBRE", "BREAK", language))
-	{
-		state->items[item] = ITEM_ABSENT;
-		return RESULT_BROKEN;
+		if (item == ITEM_SAW)
+		{
+			state->saw_connected = FALSE;
+			state->saw_powered = FALSE;
+		}
+		return equals(command, "JOGUE", "THROW", language) ? RESULT_LOST : RESULT_BROKEN;
 	}
 	return RESULT_UNKNOWN;
 }

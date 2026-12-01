@@ -2,7 +2,7 @@
 #include "draw.h"
 #include "msx-music.h"
 #include "psg.h"
-#include "font/font_mgl_sample6.h"
+#include "../out/game_font.h"
 #include "../out/build_version.h"
 
 enum { BLACK, NAVY, BLUE, RED, WHITE, GREY };
