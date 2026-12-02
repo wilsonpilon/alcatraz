@@ -1,9 +1,12 @@
 ALCATRAZ — REGISTRO VIVO
-Atualizado: 2026-12-01
+Atualizado: 2026-12-02
 
-RETOMADA ATUAL — build 6.71
+RETOMADA ATUAL — build 6.80
 - O1-O4 e E1-E3 implementados; O5 inclui desvio da pa, armadilhas e melhorias
   visuais. R093 segue inacessivel; salvamento e alternativas adicionais pendem.
+- DEBUG OBJETOS/DEBUG OBJECTS requer DEBUG MAPA/DEBUG MAP; marca itens, personagens
+  e perigos/armadilhas. TAB alterna com a legenda; outra tecla retorna ao jogo.
+- Entrada incremental da linha e repeticao de teclas mantidas implementadas.
 - ALCM v1: player PSG+FM, OPENING.MUS com tema original de rock instrumental
   sombrio para a abertura e ALCATRAZ.MUS como faixa tecnica. Compor musicas
   para as salas. Efeitos cobrem acoes, passos, objetos, conversa e serra.
@@ -11,11 +14,11 @@ RETOMADA ATUAL — build 6.71
   Salas tem nomes; DEBUG ROOM alterna numeros. Corredores variam luz e detalhes.
 - README usa captura do mapa parcial apos visitar seis salas sem cheats.
   ZIP inclui as imagens do README, OPENING.MUS e licencas, nao o mapa completo.
-- Build 6.71: `s__HEAP` 0xD5CC, 1.338 bytes ate 0xDB06, compartilhados
-  com pilha e buffer de texto. Evitar novos recursos sem medir a memoria.
-- Passaram testes nativos e testes openMSX focados de efeitos, salas, restart,
-  reboot, audio e idioma. A rota completa passou em build anterior; no atual
-  o teste de interface apresenta falha de temporizacao e precisa de revisao.
+- Build 6.80: `s__HEAP` 0xD5C4, 1.346 bytes ate 0xDB06, compartilhados com
+  pilha e buffer de texto. Evitar novos recursos sem medir a memoria.
+- Passaram os seis cenarios de smoke, cinco de idioma e dois testes do modelo.
+  `run-game.ps1` ainda falha no caso portugues ao verificar o comando L; a
+  interface ate o fim da rota nao foi validada nesta build.
 - Proximos passos: avaliar o tema com o usuario, compor as musicas das salas,
   corrigir e repetir o teste openMSX da rota completa e testar hardware real.
 - Build: build.bat. Testes: python -m unittest discover -s tests -p test_*.py;
@@ -273,7 +276,7 @@ portugues e ingles; O4 e o proximo marco.
 RETOMADA ANTERIOR — build 6.51 (historico)
 - Requisitos de ferramentas: SDCC + MSXgl (instalar separadamente), Node, Python, openMSX com Panasonic_FS-A1WX, extensoes slotexpander/msxdos2/ram512k e disco out\disk.
 - Build: build.bat (gera out\alcatraz.com, ALCATRAZ.SC5, ALCATRAZ.DBG e out\disk). Testes: python -m unittest discover -s tests -p test_*.py.
-- Memoria: `s__HEAP` em `out\alcatraz.map` e 0xCAE8; restam 4.126 bytes ate o topo do TPA (0xDB06).
+- Memoria historica do build 6.51: `s__HEAP` em `out\alcatraz.map` era 0xCAE8; 4.126 bytes ate o topo do TPA (0xDB06).
 - Concluido: O1-O5, E1-E3, icones 8x8, DEBUG AUTO/MAPA, README com capturas.
 - Audio: formato ALCM v1 definido e validado. OPENING.MUS e um tema original de rock instrumental sombrio, executado em loop na tela de abertura e incluido no ZIP de release; ALCATRAZ.MUS continua sendo apenas faixa tecnica de teste. Player faz streaming em blocos de 64 bytes, preserva PSG C/FM 9 para efeitos e rejeita arquivos invalidos. Testes unitarios e openMSX passaram.
-- PROXIMA FASE: compor musicas originais para as salas. Pendentes tambem: teste openMSX da rota completa no build atual; limpar tests\smoke (ainda cita mapper).
+- PROXIMA FASE: compor musicas originais para as salas, revisar a falha do teste de interacao em `tests\run-game.ps1` e testar hardware real.

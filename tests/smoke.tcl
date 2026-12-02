@@ -69,16 +69,14 @@ proc capture {} {
 	set screen [expr {([debug read {VDP regs} 0] & 14) == 6}]
 	set empty_row 1
 	set pixels [debug read_block VRAM 0 27136]
-	set mapper [text_matches $pixels 181 90 4 "OK"]
-	set mapper_fail [text_matches $pixels 181 90 3 "FALHA"]
-	set psg [text_matches $pixels 181 101 4 "OK"]
-	set fm [text_matches $pixels 181 112 4 "OK"]
-	set fm_fail [text_matches $pixels 181 112 3 "FALHA"]
+	set psg [text_matches $pixels 181 90 4 "OK"]
+	set fm [text_matches $pixels 181 101 4 "OK"]
+	set fm_fail [text_matches $pixels 181 101 3 "FALHA"]
 	for {set y 123} {$y < 131} {incr y} {
 		set row [string range $pixels [expr {$y * 128 + 16}] [expr {$y * 128 + 111}]]
 		if {$row ne [string repeat \x11 96]} {set empty_row 0}
 	}
-	if {!($mapper || $mapper_fail) || !$psg || !($fm || $fm_fail)} {
+	if {!$psg || !($fm || $fm_fail)} {
 		if {![info exists ::retries]} {set ::retries 0}
 		if {[incr ::retries] < 30} {
 			after time 0.1 capture
@@ -88,9 +86,8 @@ proc capture {} {
 	set name $::env(ALCATRAZ_TEST_NAME)
 	set log [open [file join $::output "${name}.log"] w]
 	set passed [expr {$screen && $empty_row && $psg &&
-		($::env(ALCATRAZ_TEST_MAPPER) ? $mapper : $mapper_fail) &&
 		($::env(ALCATRAZ_TEST_FM) ? $fm : $fm_fail)}]
-	puts $log "screen=$screen mapper=$mapper psg=$psg fm=$fm empty_row=$empty_row"
+	puts $log "screen=$screen psg=$psg fm=$fm empty_row=$empty_row"
 	puts $log [expr {$passed ? "PASS" : "FAIL"}]
 	close $log
 	if {!$passed} {

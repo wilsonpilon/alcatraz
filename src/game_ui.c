@@ -815,13 +815,106 @@ void GameUI_Result(const GameState* state, Language language, GameResult result)
 
 void GameUI_Input(const c8* input)
 {
+	static u8 input_length;
+	u8 length = 0;
+	u16 x;
+
+	while (input[length])
+		++length;
+
+	if (length == input_length + 1)
+	{
+		c8 character[2];
+		character[0] = input[length - 1];
+		character[1] = 0;
+		text(20 + (u16)(length - 1) * 6, 193, character, WHITE, BLACK);
+		input_length = length;
+		VDP_CommandWait();
+		return;
+	}
+
+	if (length == input_length - 1)
+	{
+		x = 20 + (u16)length * 6;
+		fill(x, 188, x + 5, 205, BLACK);
+		input_length = length;
+		VDP_CommandWait();
+		return;
+	}
+
 	fill(4, 188, 251, 205, BLACK);
 	text(8, 193, ">", GOLD, BLACK);
 	text(20, 193, input, WHITE, BLACK);
+	input_length = length;
 	VDP_CommandWait();
 }
 
-void GameUI_Map(const GameState* state, Language language)
+static bool map_has_object(const GameState* state, u8 room)
+{
+	u8 item;
+
+	for (item = 0; item < ITEM_COUNT; ++item)
+		if (state->items[item] == room)
+			return TRUE;
+	if (state->items[ITEM_KEY] == ITEM_ABSENT && room == ROOM_GUARD)
+		return TRUE;
+	return room == ROOM_CELL || room == ROOM_GUARD ||
+		room == ROOM_DOOR || room == ROOM_PRISONER_GATE ||
+		room == ROOM_NEWSPAPER_DOOR || room == ROOM_WELL ||
+		room == ROOM_ALARM || room == ROOM_LIGHT_BEAM ||
+		room == ROOM_EARTH;
+}
+
+static bool map_has_person(const GameState* state, u8 room)
+{
+	return (room == ROOM_GUARD && !state->guard_gone) ||
+		(room == ROOM_MONEY_GUARD && !state->money_guard_paid) ||
+		room == ROOM_PRISONER ||
+		(room == ROOM_JAILER && !state->jailer_gone) ||
+		room == ROOM_DOGS;
+}
+
+static bool map_has_hazard(u8 room)
+{
+	u8 direction;
+	c8 passage;
+
+	for (direction = GAME_NORTH; direction <= GAME_WEST; ++direction)
+	{
+		passage = GameMap_Passage(room, (GameDirection)direction);
+		if (passage == '4' || passage == '6' || passage == '7' ||
+			passage == '8' || passage == '9' || passage == 'A' ||
+			passage == 'B' || passage == 'C')
+			return TRUE;
+	}
+	return FALSE;
+}
+
+static void draw_map_objects(const GameState* state, u8 room, u16 x, u16 y)
+{
+	if (map_has_object(state, room))
+	{
+		fill(x, y, x + 4, y + 4, BLACK);
+		fill(x + 2, y + 1, x + 2, y + 1, GOLD);
+		fill(x + 1, y + 2, x + 3, y + 2, GOLD);
+		fill(x + 2, y + 3, x + 2, y + 3, GOLD);
+	}
+	if (map_has_person(state, room))
+	{
+		fill(x + 4, y, x + 9, y + 6, BLACK);
+		fill(x + 6, y + 1, x + 7, y + 2, BLUE);
+		fill(x + 5, y + 3, x + 8, y + 3, BLUE);
+		fill(x + 6, y + 4, x + 7, y + 5, BLUE);
+	}
+	if (map_has_hazard(room))
+	{
+		fill(x, y + 5, x + 4, y + 9, BLACK);
+		line(x + 1, y + 6, x + 3, y + 8, RED);
+		line(x + 3, y + 6, x + 1, y + 8, RED);
+	}
+}
+
+void GameUI_Map(const GameState* state, Language language, bool show_objects)
 {
 	enum { COLUMNS = 14, ROWS = 10, ORIGIN_X = 16, ORIGIN_Y = 17, PITCH_X = 16, PITCH_Y = 17 };
 	bool en = language == LANGUAGE_ENGLISH;
@@ -832,7 +925,10 @@ void GameUI_Map(const GameState* state, Language language)
 	VDP_EnableDisplay(FALSE);
 	fill(0, 0, 255, 211, BLACK);
 	fill(0, 0, 255, 12, RED);
-	text(8, 2, state->map_revealed ? (en ? "ALCATRAZ  /  FULL MAP" : "ALCATRAZ  /  MAPA COMPLETO") :
+	text(8, 2, show_objects ?
+		(en ? "ALCATRAZ  /  OBJECTS" : "ALCATRAZ  /  OBJETOS") :
+		state->map_revealed ?
+		(en ? "ALCATRAZ  /  FULL MAP" : "ALCATRAZ  /  MAPA COMPLETO") :
 		(en ? "ALCATRAZ  /  MAP" : "ALCATRAZ  /  MAPA"), WHITE, RED);
 	for (room = 1; room <= GAME_ROOM_COUNT; ++room)
 	{
@@ -874,9 +970,42 @@ void GameUI_Map(const GameState* state, Language language)
 			line(x + 10, middle_y, x + 12, middle_y, WHITE);
 		if (GameMap_Passage(room, GAME_WEST) != '1')
 			line(x - 3, middle_y, x - 1, middle_y, WHITE);
+		if (show_objects)
+			draw_map_objects(state, room, x, y);
 	}
-	text(8, 194, en ? "RED: YOU  BLUE: VISITED" : "VERMELHO: VOCE  AZUL: VISITADA", WHITE, BLACK);
-	text(8, 203, en ? "ANY KEY: BACK TO THE GAME" : "QUALQUER TECLA: VOLTAR", GOLD, BLACK);
+	if (show_objects)
+	{
+		text(8, 194, en ? "TAB: LEGEND" : "TAB: LEGENDA", WHITE, BLACK);
+		text(8, 203, en ? "ANY KEY: BACK TO THE GAME" : "QUALQUER TECLA: VOLTAR", GOLD, BLACK);
+	}
+	else
+	{
+		text(8, 194, en ? "RED: YOU  BLUE: VISITED" : "VERMELHO: VOCE  AZUL: VISITADA", WHITE, BLACK);
+		text(8, 203, en ? "ANY KEY: BACK TO THE GAME" : "QUALQUER TECLA: VOLTAR", GOLD, BLACK);
+	}
+	VDP_CommandWait();
+	VDP_EnableDisplay(TRUE);
+}
+
+void GameUI_MapLegend(Language language)
+{
+	bool en = language == LANGUAGE_ENGLISH;
+
+	VDP_EnableDisplay(FALSE);
+	fill(0, 0, 255, 211, BLACK);
+	fill(0, 0, 255, 12, RED);
+	text(8, 2, en ? "ALCATRAZ  /  MAP LEGEND" : "ALCATRAZ  /  LEGENDA", WHITE, RED);
+	fill(20, 42, 24, 46, GOLD);
+	text(36, 40, en ? "OBJECT OR ITEM" : "OBJETO OU ITEM", GOLD, BLACK);
+	fill(20, 82, 21, 83, BLUE);
+	fill(19, 84, 22, 84, BLUE);
+	fill(20, 85, 21, 86, BLUE);
+	text(36, 80, en ? "CHARACTER" : "PERSONAGEM", BLUE, BLACK);
+	line(19, 125, 23, 129, RED);
+	line(23, 125, 19, 129, RED);
+	text(36, 120, en ? "DANGER OR TRAP" : "PERIGO OU ARMADILHA", RED, BLACK);
+	text(8, 203, en ? "TAB: BACK TO THE OBJECT MAP" :
+		"TAB: VOLTAR AO MAPA DE OBJETOS", GOLD, BLACK);
 	VDP_CommandWait();
 	VDP_EnableDisplay(TRUE);
 }
@@ -889,6 +1018,14 @@ void GameUI_DebugPrompt(Language language)
 		"AUTO: PAUSADO NESTA SALA", GOLD, INK);
 	text(8, 171, en ? "KEY: NEXT  ESC: MANUAL" :
 		"TECLA: AVANCAR  ESC: MANUAL", GOLD, INK);
+}
+
+void GameUI_DebugObjectsUnavailable(Language language)
+{
+	fill(4, 156, 251, 183, INK);
+	text(8, 160, language == LANGUAGE_ENGLISH ?
+		"DEBUG MAP MUST BE ENABLED FIRST." :
+		"ATIVE DEBUG MAPA ANTES.", GOLD, INK);
 }
 
 void GameUI_DebugFailure(Language language)

@@ -20,16 +20,15 @@ try {
 }
 
 $cases = @(
-    @{Name="compatible"; Machine="Panasonic_FS-A1WX"; Ram="ram512k"; Mapper="1"; Fm="1"},
-    @{Name="msx2-128k"; Machine="Philips_NMS_8245"; Ram=""; Mapper="0"; Fm="0"},
-    @{Name="msx2-512k"; Machine="Philips_NMS_8245"; Ram="ram512k"; Mapper="1"; Fm="0"},
-    @{Name="1mb"; Machine="Panasonic_FS-A1WX"; Ram="ram1mb"; Mapper="1"; Fm="1"},
-    @{Name="nofm"; Machine="Panasonic_FS-A1FX"; Ram="ram512k"; Mapper="1"; Fm="0"},
-    @{Name="4mb"; Machine="Panasonic_FS-A1WX"; Ram="ram4mb"; Mapper="1"; Fm="1"}
+    @{Name="compatible"; Machine="Panasonic_FS-A1WX"; Ram="ram512k"; Fm="1"},
+    @{Name="msx2-128k"; Machine="Philips_NMS_8245"; Ram=""; Fm="0"},
+    @{Name="msx2-512k"; Machine="Philips_NMS_8245"; Ram="ram512k"; Fm="0"},
+    @{Name="1mb"; Machine="Panasonic_FS-A1WX"; Ram="ram1mb"; Fm="1"},
+    @{Name="nofm"; Machine="Panasonic_FS-A1FX"; Ram="ram512k"; Fm="0"},
+    @{Name="4mb"; Machine="Panasonic_FS-A1WX"; Ram="ram4mb"; Fm="1"}
 )
 foreach ($case in $cases) {
     $env:ALCATRAZ_TEST_NAME = $case.Name
-    $env:ALCATRAZ_TEST_MAPPER = $case.Mapper
     $env:ALCATRAZ_TEST_FM = $case.Fm
     $log = Join-Path $out "$($case.Name).log"
     if (Test-Path $log) { Remove-Item $log }

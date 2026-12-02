@@ -40,10 +40,10 @@ Capturas reais do jogo rodando no openMSX (Panasonic FS-A1WX, MSX-DOS 2).
   `ALCATRAZ.DBG` é opcional (comando oculto `DEBUG AUTO`).
 - **Como rodar no openMSX:** depois de `build.bat`, use
   `-diska out\disk` (diretório gerado a cada compilação com o `AUTOEXEC.BAT`).
-- **Limite de memória:** no build 6.71, `s__HEAP` está em 0xD5CC, a 1.338 bytes
-  de 0xDB06, o topo da TPA do MSX-DOS 2. Essa margem também atende ao buffer
-  temporário de texto e à pilha;
-  a RAM mapeada não aumenta esse limite.
+- **Limite de memória:** no build 6.80, `s__HEAP` está em 0xD5C4, a 1.346 bytes
+  do topo da TPA do MSX-DOS 2 (0xDB06). Esse espaço é compartilhado com a pilha
+  e o buffer temporário de texto; não equivale a memória livre. RAM mapeada
+  não aumenta esse limite.
 
 ## Como jogar
 
@@ -52,8 +52,11 @@ Digite comandos de uma a três palavras, como `OLHE`, `INVENTARIO`,
 `OESTE` (em inglês `N`, `S`, `E`, `WEST`). **Tab** (ou `MAPA`/`MAP`) abre o minimapa
 das salas visitadas; **Esc** sai do jogo. Os ambientes mostram nomes; os
 corredores compartilham o nome da ala. Comandos escondidos:
-`DEBUG MAPA` (mapa completo), `DEBUG AUTO` (percorre a solução) e `DEBUG ROOM`
-(mostra ou oculta o número interno da sala nos dois idiomas).
+`DEBUG MAPA` (`DEBUG MAP`, mapa completo), `DEBUG OBJETOS` (`DEBUG OBJECTS`,
+marcadores de objetos/itens, personagens e perigos/armadilhas) e `DEBUG AUTO`
+(percorre a solução). `DEBUG OBJETOS` requer o mapa completo ativo; **Tab**
+alterna entre os marcadores e a legenda, e outra tecla retorna ao jogo.
+`DEBUG ROOM` mostra ou oculta o número interno da sala nos dois idiomas.
 `REINICIAR` (em inglês, `RESTART`) recomeça na cela, apaga o progresso e
 desativa o mapa completo, os números e o áudio de diagnóstico. `REBOOT`, nos
 dois idiomas, recomeça na seleção de idioma e repete o diagnóstico e a abertura.
@@ -71,6 +74,22 @@ inicia uma breve conversa sintetizada, sem alterar o progresso.
 | E1 | Interações laterais extras (RASGUE, COMA, JOGUE, QUEBRE, ABRA PORTA, AMARRE CORDA CAMA, COLOQUE LENCOL CAMA, COLOQUE AGUA FOGO) | Concluído |
 | E2 | Pátio pós-poço (saída do prédio R138 e fuga pelo poço R084) | Concluído (já coberto pela rota completa) |
 | E3 | Revisão visual geral | Concluído (rodapé do painel de resultado corrigido) |
+
+## 6.80 — Memória, entrada e mapa de objetos
+
+Pré-release. A seleção de idioma agora mantém a tela ativa até concluir o
+desenho, evitando o congelamento em tela preta; recursos gráficos G2 e sprites
+não utilizados foram desativados para recuperar espaço de memória. A entrada
+de texto atualiza a linha enquanto se digita e repete teclas mantidas.
+`DEBUG OBJETOS` mostra ícones nas salas do mapa completo; **Tab** alterna entre
+o mapa e a legenda para objetos/itens, personagens e perigos/armadilhas.
+
+Validação desta build: compilação 6.80 concluída; os seis cenários de smoke
+openMSX, os cinco cenários de idioma e os dois testes do modelo passaram.
+O teste de interação da interface (`tests\run-game.ps1`) ainda falha em
+português ao esperar `ESSA SALA AINDA NAO ESTA PRONTA.` após o comando `L`;
+a rota completa passou no teste do modelo, mas a interface não foi validada
+até a fuga nesta build. Ainda falta certificação em hardware real.
 
 ## 6.71 — Fuga completa: setores O1–O4
 
@@ -112,8 +131,9 @@ no poço em R084. As setas também funcionam; em inglês usam-se N, S, E, W.
 Objetos deixados permanecem na sala correta. A cadeira elétrica em R093
 continua inacessível; outras ações laterais ainda estão em desenvolvimento.
 Salvamento e composição das músicas das salas também estão pendentes.
-O teste automatizado da rota completa apresenta uma falha de temporização
-na interface do build atual e precisa ser revisto.
+O teste de interação da interface ainda precisa de revisão: em 6.80,
+`tests\run-game.ps1` falha no cenário português ao verificar o resultado do
+comando `L` perto do guarda. Os testes do modelo e da inicialização passam.
 
 O mapa de dados contém as 140 posições e os códigos direcionais iniciais do
 BASIC. Todas as salas, exceto R093, estão acessíveis; perigos não resolvidos
@@ -163,8 +183,9 @@ Cada build recria `out\disk\` com os arquivos mais novos (`alcatraz.com`,
 e, se presentes, os arquivos do MSX-DOS 2). Use-o como DirAsDisk no openMSX:
 `-diska out\disk`.
 
-Para executar os testes gráficos de hardware no openMSX, depois do
-build, use `pwsh -File tests\run-smoke.ps1 -OpenMSX caminho\openmsx.exe`.
+Para validar a tela de diagnóstico e os requisitos em seis configurações do
+openMSX, depois do build, use
+`pwsh -File tests\run-smoke.ps1 -OpenMSX caminho\openmsx.exe`.
 São necessárias as ROMs das máquinas Panasonic FS-A1WX e FS-A1FX e Philips
 NMS 8245, além das extensões do openMSX. O disco temporário de teste é gerado
 em `out\`.

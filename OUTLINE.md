@@ -96,8 +96,11 @@ PSG C e FM canal 9 ficam reservados para efeitos.
 
 Alvo solicitado: MSX 2 ou superior, DOS 2, 64 KB de RAM (nenhum mapper
 é usado), PSG e MSX-MUSIC/FM. O original é MSX1, mas esta recriação não
-promete compatibilidade com MSX1. A RAM é total, não RAM livre
-garantida; a alocação real deverá ser verificada quando houver recursos.
+promete compatibilidade com MSX1. A RAM informada é total, não RAM livre
+garantida. No build 6.80, `s__HEAP` está em 0xD5C4: 1.346 bytes até o topo da
+TPA (0xDB06), compartilhados com a pilha e o buffer temporário de texto.
+O menu só habilita a tela após terminar o desenho; suporte não usado a G2 e
+sprites foi desativado para recuperar memória.
 O diagnóstico atual não garante descobrir FM sem ROM de identificação.
 Dispositivos incompatíveis recebem indicação e não iniciam o jogo. O percurso
 O1–O4, da cela em R079 até a fuga pelo poço em R084, está implementado.
@@ -106,10 +109,13 @@ inacessível. As principais armadilhas letais encerram a partida e permitem
 reiniciar; outras ações laterais ainda não foram implementadas. O comando
 `DEBUG AUTO`, integrado ao executável, usa `ALCATRAZ.DBG` para percorrer a
 solução de `RESOLVE.md`, verificar resultados e salas e permitir assumir o
-controle com Esc. O percurso completo passou em build anterior; no atual, o
-teste automatizado da interface apresenta falha de temporização e precisa
-ser revisto. `REINICIAR` limpa o progresso e os cheats, e `REBOOT` retorna
-à seleção de idioma.
+controle com Esc. `DEBUG OBJETOS` exige `DEBUG MAPA` e desenha marcadores para
+objetos/itens, personagens e perigos/armadilhas; Tab alterna com a legenda.
+Em 6.80, os seis cenários de smoke, cinco cenários de idioma e dois testes do
+modelo passaram. O teste de interação `run-game.ps1` ainda falha em português
+ao verificar a resposta ao comando `L`; a interface até o fim da rota não foi
+validada nesta build. `REINICIAR` limpa o progresso e os cheats, e `REBOOT`
+retorna à seleção de idioma.
 
 ## Segmentação proposta
 
@@ -347,12 +353,13 @@ TPA do MSX-DOS 2 (topo 0xDB06) buffers foram compartilhados e a abertura usa
 a fonte Sample6. As interações laterais (E1: RASGUE, COMA, JOGUE, QUEBRE,
 ABRA PORTA, AMARRE CORDA CAMA, COLOQUE LENCOL CAMA, COLOQUE AGUA FOGO), o pátio
 (E2, já coberto pela rota) e a revisão visual (E3, incluindo novos ícones 8x8 dos
-22 itens) foram concluídos. O logotipo de abertura inicial foi removido (6.46),
-liberando ~6 KB de pilha/dados, e o requisito de mapper foi retirado: o jogo usa
-apenas 64 KB de RAM. Player PSG+FM lê faixas em blocos de 64 bytes; efeitos
-de ações, movimento, morte e fuga usam canais reservados. O teste openMSX
-confirma atividade nos dois chips, recarga do buffer e efeitos PSG+FM. No
-build 6.71, `s__HEAP` começa em 0xD5CC, restando 1.338 bytes até o topo da
-TPA (0xDB06), compartilhados com a pilha e o buffer de texto. Formato ALCM v1
-definido e validado; tema original de abertura integrado. Próxima fase:
-compor as músicas das salas e revisar o teste da rota completa.
+22 itens) foram concluídos. `DEBUG OBJETOS` complementa o mapa completo com
+ícones por sala e uma legenda alternada por Tab. O logotipo de abertura inicial
+foi removido (6.46), liberando ~6 KB de pilha/dados, e o requisito de mapper
+foi retirado: o jogo usa apenas 64 KB de RAM. Player PSG+FM lê faixas em blocos
+de 64 bytes; efeitos de ações, movimento, morte e fuga usam canais reservados.
+O teste openMSX confirma atividade nos dois chips, recarga do buffer e efeitos
+PSG+FM. No build 6.80, `s__HEAP` começa em 0xD5C4, restando 1.346 bytes até o
+topo da TPA (0xDB06), compartilhados com a pilha e o buffer de texto. Formato
+ALCM v1 definido e validado; tema original de abertura integrado. Próxima fase:
+compor as músicas das salas e revisar o teste de interação do jogo.

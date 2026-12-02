@@ -1,13 +1,14 @@
 # Alcatraz: A Fuga Impossível — manual
 
-**Manual em construção.** Os setores O1–O4 estão implementados: de R079
-até a fuga pelo poço em R084, com comandos e inventário bilíngues. O desvio
+**Build 6.80 — manual em construção.** Os setores O1–O4 estão implementados:
+de R079 até a fuga pelo poço em R084, com comandos e inventário bilíngues. O desvio
 O5 da pá e do dinheiro também está implementado. Armadilhas letais encerram
 a partida e oferecem reinício; exploração alternativa adicional, salvamento
 e músicas das salas ainda não foram implementados. A abertura toca um tema
 original em rock instrumental; o player PSG+FM aceita faixas ALCM v1 lidas do
 disco. Efeitos acompanham ações, passos, objetos, conversas sintetizadas,
-a serra, morte e fuga.
+a serra, morte e fuga. A seleção de idioma mantém a tela ativa até terminar o
+desenho; o mapa de objetos e a legenda de debug estão disponíveis.
 
 ## A aventura
 
@@ -57,7 +58,8 @@ Na metade superior ficam a cena à esquerda e o inventário à direita. Na
 metade inferior ficam a descrição ou resposta e a entrada de texto. Digite
 um comando e pressione **Enter**; **Backspace** apaga a última letra. A
 entrada aceita letras e espaços, até 30 caracteres. **Esc** retorna ao DOS;
-não há salvamento.
+não há salvamento. A linha acompanha a digitação; manter uma tecla
+pressionada repete a entrada depois de uma breve pausa.
 Digite **REINICIAR** (em inglês, **RESTART**) para voltar à cela inicial,
 limpar inventário, progresso e mapa visitado e desativar os cheats e o áudio
 de diagnóstico, sem sair do jogo.
@@ -67,6 +69,11 @@ O cabeçalho mostra o nome do ambiente ou da ala; corredores de uma mesma ala
 podem compartilhar o nome. Digite **DEBUG ROOM** para mostrar o número interno
 da sala, ou novamente para ocultá-lo. `REINICIAR` e `REBOOT` ocultam o número.
 Os nomes são uma interpretação do remake, não nomes atribuídos pelo BASIC.
+`DEBUG MAPA` (`DEBUG MAP`) revela o mapa completo. Com ele ativo, use
+`DEBUG OBJETOS` (`DEBUG OBJECTS`) para marcar as salas que contêm objetos ou
+itens, personagens e perigos ou armadilhas. **Tab** alterna entre o mapa de
+objetos e a legenda; **Tab** novamente volta ao mapa, e outra tecla retorna
+ao jogo.
 Nos corredores, a iluminação alterna entre três níveis; rachaduras e quadros
 de recados variam conforme a sala. Ações produzem efeitos PSG+FM, incluindo
 grades, tecido, corda e conversas sintetizadas.

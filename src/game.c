@@ -83,11 +83,35 @@ static void update_saw_motor(const GameState* state, GameResult result)
 		state->items[ITEM_SAW] == ITEM_CARRIED);
 }
 
-static void show_map(const GameState* state, Language language, const c8* input)
+static void show_map(const GameState* state, Language language,
+	const c8* input, bool show_objects)
 {
-	GameUI_Map(state, language);
-	while (GameInput_Read() == GAME_INPUT_NONE)
+	u8 key;
+	bool legend = FALSE;
+
+	GameUI_Map(state, language, show_objects);
+	for (;;)
 	{
+		key = GameInput_Read();
+		if (key != GAME_INPUT_NONE)
+		{
+			if (show_objects && key == GAME_INPUT_MAP)
+			{
+				while (Keyboard_IsKeyPressed(KEY_TAB))
+				{
+					Audio_Update();
+					Halt();
+				}
+				GameInput_Reset();
+				legend = !legend;
+				if (legend)
+					GameUI_MapLegend(language);
+				else
+					GameUI_Map(state, language, TRUE);
+				continue;
+			}
+			break;
+		}
 		Audio_Update();
 		Halt();
 	}
@@ -163,7 +187,7 @@ bool Game_Run(Language language)
 			GameUI_Input(input);
 		}
 		else if (key == GAME_INPUT_MAP)
-			show_map(&state, language, input);
+			show_map(&state, language, input, FALSE);
 		else if (key == GAME_INPUT_ENTER)
 		{
 			if (is_command(input, "REBOOT"))
@@ -205,7 +229,21 @@ bool Game_Run(Language language)
 				state.map_revealed = !state.map_revealed;
 				length = 0;
 				input[0] = 0;
-				show_map(&state, language, input);
+				show_map(&state, language, input, FALSE);
+				continue;
+			}
+			if (is_command(input, "DEBUG OBJETOS") ||
+				is_command(input, "DEBUG OBJECTS"))
+			{
+				length = 0;
+				input[0] = 0;
+				if (state.map_revealed)
+					show_map(&state, language, input, TRUE);
+				else
+				{
+					GameUI_DebugObjectsUnavailable(language);
+					GameUI_Input(input);
+				}
 				continue;
 			}
 			if (is_command(input, "DEBUG ROOM"))
@@ -252,7 +290,7 @@ bool Game_Run(Language language)
 			{
 				length = 0;
 				input[0] = 0;
-				show_map(&state, language, input);
+				show_map(&state, language, input, FALSE);
 				continue;
 			}
 			result = GameModel_Command(&state, language, input);

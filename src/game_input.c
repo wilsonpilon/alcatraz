@@ -2,17 +2,23 @@
 
 static u8 last_row;
 static u8 last_mask;
+static u8 repeat_key;
+static u8 repeat_count;
 
 void GameInput_Reset(void)
 {
 	last_row = 8;
 	last_mask = 1;
+	repeat_key = 0;
+	repeat_count = 0;
 }
 
 static u8 remember(u8 row, u8 mask, u8 result)
 {
 	last_row = row;
 	last_mask = mask;
+	repeat_key = result;
+	repeat_count = 18;
 	return result;
 }
 
@@ -30,8 +36,21 @@ u8 GameInput_Read(void)
 	if (last_mask)
 	{
 		if (!(Keyboard_Read(last_row) & last_mask))
+		{
+			if (repeat_count)
+			{
+				--repeat_count;
+				if (!repeat_count)
+				{
+					repeat_count = 3;
+					return repeat_key;
+				}
+			}
 			return GAME_INPUT_NONE;
+		}
 		last_mask = 0;
+		repeat_key = 0;
+		repeat_count = 0;
 	}
 	value = Keyboard_Read(7);
 	if (IS_KEY_PRESSED(value, KEY_RETURN))

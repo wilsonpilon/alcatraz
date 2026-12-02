@@ -115,7 +115,6 @@ bool Language_Select(Language* language)
 	Draw_FillBox(6, 7, 249, 203, NAVY, VDP_OP_IMP);
 	Draw_Box(6, 7, 249, 203, BLUE, VDP_OP_IMP);
 	Draw_FillBox(14, 15, 241, 42, RED, VDP_OP_IMP);
-	VDP_EnableDisplay(TRUE);
 	text(104, 20, WHITE, RED, "ALCATRAZ");
 	text(76, 30, WHITE, RED, "IDIOMA / LANGUAGE");
 	text(36, 127, WHITE, NAVY, "PORTUGUES");
