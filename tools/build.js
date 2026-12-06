@@ -11,6 +11,8 @@ const out = path.join(root, "out");
 const builder = path.join(root, "MSXgl", "engine", "script", "js", "build.js");
 const converter = path.join(root, "MSXgl", "tools", "MSXtk", "bin", "MSXimg.exe");
 const sourceImage = path.join(root, "images", "openscreen.jpg");
+const dos = path.join(root, "MSXgl", "projects", "targets", "emul", "dos2");
+const dosFiles = ["MSXDOS2.SYS", "COMMAND2.COM"];
 const args = process.argv.slice(2);
 const current = JSON.parse(fs.readFileSync(versionPath, "utf8"));
 let next = { ...current, build: current.build + 1 };
@@ -25,6 +27,13 @@ if (args.length) {
 if (!fs.existsSync(builder)) {
     console.error("MSXgl nao encontrado. Consulte o README.");
     process.exit(1);
+}
+for (const name of dosFiles) {
+    const source = path.join(dos, name);
+    if (!fs.existsSync(source) || !fs.statSync(source).isFile()) {
+        console.error(`Arquivo MSX-DOS 2 ausente: ${source}`);
+        process.exit(1);
+    }
 }
 fs.mkdirSync(out, { recursive: true });
 const fontSource = fs.readFileSync(path.join(root, "MSXgl", "engine", "content",
@@ -120,16 +129,17 @@ if (result.error || result.status !== 0 || !fs.existsSync(binary)) {
     console.error(`Falha na compilacao: ${result.error || result.status}`);
     process.exit(1);
 }
-fs.writeFileSync(versionPath, JSON.stringify(next, null, 2) + "\n");
-
 // Diretorio pronto para o DirAsDisk do openMSX (-diska out\disk).
 const disk = path.join(out, "disk");
 fs.rmSync(disk, { recursive: true, force: true });
 fs.mkdirSync(disk, { recursive: true });
-for (const name of ["alcatraz.com", "ALCATRAZ.SC5", "ALCATRAZ.DBG", "ALCATRAZ.MUS", "OPENING.MUS", "MSXDOS2.SYS", "COMMAND2.COM"]) {
+for (const name of ["alcatraz.com", "ALCATRAZ.SC5", "ALCATRAZ.DBG", "ALCATRAZ.MUS", "OPENING.MUS"]) {
     const source = path.join(out, name);
     if (fs.existsSync(source))
         fs.copyFileSync(source, path.join(disk, name));
 }
+for (const name of dosFiles)
+    fs.copyFileSync(path.join(dos, name), path.join(disk, name));
 fs.writeFileSync(path.join(disk, "AUTOEXEC.BAT"), "ALCATRAZ\r\n");
+fs.writeFileSync(versionPath, JSON.stringify(next, null, 2) + "\n");
 console.log(`Compilacao ${number}: ${next.codename} - ${next.subtitle}`);

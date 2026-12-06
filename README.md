@@ -8,7 +8,8 @@ do projeto [San Quentin](https://github.com/wilsonpilon/sanquentin).
 
 ## Capturas de tela
 
-Capturas reais do jogo rodando no openMSX (Panasonic FS-A1WX, MSX-DOS 2).
+Capturas de uma versão anterior do jogo rodando no openMSX (Panasonic FS-A1WX,
+MSX-DOS 2); as cores das salas foram atualizadas na versão 6.82.
 
 | Seleção de idioma | Requisitos do sistema |
 |---|---|
@@ -40,7 +41,7 @@ Capturas reais do jogo rodando no openMSX (Panasonic FS-A1WX, MSX-DOS 2).
   `ALCATRAZ.DBG` é opcional (comando oculto `DEBUG AUTO`).
 - **Como rodar no openMSX:** depois de `build.bat`, use
   `-diska out\disk` (diretório gerado a cada compilação com o `AUTOEXEC.BAT`).
-- **Limite de memória:** no build 6.80, `s__HEAP` está em 0xD5C4, a 1.346 bytes
+- **Limite de memória:** no build 6.82, `s__HEAP` está em 0xD8AC, a 602 bytes
   do topo da TPA do MSX-DOS 2 (0xDB06). Esse espaço é compartilhado com a pilha
   e o buffer temporário de texto; não equivale a memória livre. RAM mapeada
   não aumenta esse limite.
@@ -63,7 +64,11 @@ dois idiomas, recomeça na seleção de idioma e repete o diagnóstico e a abert
 O painel mostra as saídas atualmente transitáveis; passagens bloqueadas,
 fatais ou ainda não implementadas não aparecem nessa lista.
 Os corredores alternam níveis de luz e exibem detalhes como rachaduras e
-quadros de recados. Em R064, `FALE COM PRESIDIARIO` (`TALK TO PRISONER`)
+quadros de recados. Faixas coloridas diferenciam as alas; as celas têm tons
+cinza-esverdeados, o canil é alaranjado, o presidiário usa uniforme listrado
+e os guardas usam uniforme escuro. A cena verde da cadeira elétrica foi
+desenhada, mas R093 continua inacessível na partida.
+Em R064, `FALE COM PRESIDIARIO` (`TALK TO PRISONER`)
 inicia uma breve conversa sintetizada, sem alterar o progresso.
 
 ## Roteiro de desenvolvimento
@@ -74,6 +79,20 @@ inicia uma breve conversa sintetizada, sem alterar o progresso.
 | E1 | Interações laterais extras (RASGUE, COMA, JOGUE, QUEBRE, ABRA PORTA, AMARRE CORDA CAMA, COLOQUE LENCOL CAMA, COLOQUE AGUA FOGO) | Concluído |
 | E2 | Pátio pós-poço (saída do prédio R138 e fuga pelo poço R084) | Concluído (já coberto pela rota completa) |
 | E3 | Revisão visual geral | Concluído (rodapé do painel de resultado corrigido) |
+
+## 6.82 — Ambientes e disco de desenvolvimento
+
+Pré-release. As alas têm faixas coloridas, as celas são cinza-esverdeadas,
+o canil tem tons alaranjados e a cena da cadeira elétrica tem tons verdes
+(R093 continua inacessível). O uniforme do presidiário é listrado e o dos
+guardas é escuro. O build copia `MSXDOS2.SYS` e `COMMAND2.COM` do MSXgl para
+`out\disk`; esses arquivos não acompanham o ZIP.
+
+Validação: compilação concluída, 12 testes automatizados passaram e as cópias
+do MSX-DOS foram comparadas com os originais. O teste openMSX `-RoomOnly`
+falhou em português ao verificar `DEBUG ROOM`; a captura mostra teclas
+repetidas durante o comando automático. A interface e as novas cores ainda
+precisam de validação no emulador e em hardware real.
 
 ## 6.80 — Memória, entrada e mapa de objetos
 
@@ -180,7 +199,9 @@ as não exploradas ficam escuras. Qualquer tecla volta ao jogo.
 
 Cada build recria `out\disk\` com os arquivos mais novos (`alcatraz.com`,
 `ALCATRAZ.SC5`, `OPENING.MUS`, `ALCATRAZ.MUS`, `ALCATRAZ.DBG`, `AUTOEXEC.BAT`
-e, se presentes, os arquivos do MSX-DOS 2). Use-o como DirAsDisk no openMSX:
+e os arquivos `MSXDOS2.SYS` e `COMMAND2.COM` copiados de
+`MSXgl\projects\targets\emul\dos2\`). O build exige esses arquivos. Use-o
+como DirAsDisk no openMSX:
 `-diska out\disk`.
 
 Para validar a tela de diagnóstico e os requisitos em seis configurações do
@@ -203,8 +224,8 @@ Para testar a seleção, os dois idiomas, Esc, falha de imagem e ausência de FM
 Para testar a rota completa até R084, o desvio da pá/terra e os resultados
 fatais em português e inglês:
 `python -m unittest tests\test_game_model.py`.
-O teste openMSX de interface cobre os setores O1–O3, as ações, portas,
-objetos e saída em ambos os idiomas:
+O teste openMSX de interface procura cobrir os setores O1–O3, as ações,
+portas, objetos e saída em ambos os idiomas; ele requer revisão:
 `pwsh -File tests\run-game.ps1 -OpenMSX caminho\openmsx.exe`.
 Para verificar sons, iluminação, conversa, saídas e o motor da serra nos dois idiomas,
 use `pwsh -File tests\run-game.ps1 -EffectsOnly`.

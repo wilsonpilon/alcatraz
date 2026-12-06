@@ -255,6 +255,7 @@ class GameModelTest(unittest.TestCase):
                 "typedef char c8;\ntypedef unsigned char bool;\n"
                 "#define TRUE 1\n#define FALSE 0\n"
                 "#define VDP_OP_IMP 0\n#define PRINT_MODE_BITMAP 0\n"
+                "#define RGB16(r,g,b) ((u16)((((u16)(g) & 7) << 8) | (((u16)(r) & 7) << 4) | ((u16)(b) & 7)))\n"
                 "void Print_SetColor(u8, u8);\n"
                 "void Print_SetPosition(u16, u16);\n"
                 "void Print_DrawText(const c8*);\n"
@@ -280,6 +281,8 @@ class GameModelTest(unittest.TestCase):
 
 static u16 position;
 static u8 wall_color, floor_color, panel_seen, crack_seen;
+static u8 installed_palette[32], wing_band_color, guard_uniform_color;
+static u8 prisoner_uniform_color, prisoner_stripes, chair_seen;
 static char title[40], number[8];
 const u8 g_Font_MGL_Sample6[] = {0};
 
@@ -288,6 +291,10 @@ void Draw_FillBox(u16 x, u16 y, u16 r, u16 b, u8 color, u8 op)
     (void)op;
     if (x == 4 && y == 16 && r == 151 && b == 103) wall_color = color;
     if (x == 4 && y == 82 && r == 151 && b == 103) floor_color = color;
+    if (x == 4 && y == 27 && r == 151 && b == 29) wing_band_color = color;
+    if (x == 104 && y == 48 && r == 122 && b == 67) guard_uniform_color = color;
+    if (x == 103 && y == 48 && r == 120 && b == 67) prisoner_uniform_color = color;
+    if (x == 69 && y == 38 && r == 94 && b == 61) chair_seen = 1;
     if (x == 10 && y == 34 && r == 39 && b == 54) panel_seen = 1;
     title[0] = number[0] = 0;
 }
@@ -295,6 +302,8 @@ void Draw_Line(u16 x, u16 y, u16 r, u16 b, u8 color, u8 op)
 {
     (void)color; (void)op;
     if (x == 20 && y == 32 && r == 24 && b == 40) crack_seen = 1;
+    if (x == 103 && r == 120 && y == b && y >= 50 && y <= 66 && color == INK)
+        ++prisoner_stripes;
 }
 void Draw_Box(u16 x, u16 y, u16 r, u16 b, u8 color, u8 op)
 { (void)x; (void)y; (void)r; (void)b; (void)color; (void)op; }
@@ -304,7 +313,8 @@ void Print_SetBitmapFont(const u8* font) { (void)font; }
 void Print_SetMode(u8 mode) { (void)mode; }
 void VDP_CommandWait(void) {}
 void VDP_EnableDisplay(bool enabled) { (void)enabled; }
-void VDP_SetPalette(const u8* colors) { (void)colors; }
+void VDP_SetPalette(const u8* colors)
+{ memcpy(installed_palette, colors, sizeof(installed_palette)); }
 void VDP_CommandHMMV(u16 x, u16 y, u16 w, u16 h, u8 color)
 { (void)x; (void)y; (void)w; (void)h; (void)color; }
 u8 GameModel_Exits(const GameState* state) { (void)state; return 0; }
@@ -313,6 +323,8 @@ bool GameModel_IsVisited(const GameState* state, u8 room)
 { (void)state; (void)room; return FALSE; }
 c8 GameMap_Passage(u8 room, GameDirection direction)
 { (void)room; (void)direction; return '1'; }
+static u16 installed_color(u8 index)
+{ return (u16)(installed_palette[index * 2] | ((u16)installed_palette[index * 2 + 1] << 8)); }
 void Print_DrawText(const c8* value)
 {
     if (position == 86) strcpy(title, value);
@@ -333,7 +345,8 @@ int main(void)
     if (strcmp(room_name(ROOM_MATCHES, LANGUAGE_PORTUGUESE), "CAPELA") ||
         strcmp(room_name(ROOM_BONE, LANGUAGE_ENGLISH), "MORGUE") ||
         strcmp(room_name(ROOM_WATER, LANGUAGE_PORTUGUESE), "COZINHA") ||
-        strcmp(room_name(ROOM_PRISONER, LANGUAGE_ENGLISH), "WEST CELL"))
+        strcmp(room_name(ROOM_PRISONER, LANGUAGE_ENGLISH), "WEST CELL") ||
+        strcmp(room_name(ROOM_ELECTRIC_CHAIR, LANGUAGE_PORTUGUESE), "CADEIRA ELETRICA"))
         return 2;
     state.room = ROOM_PRISONER;
     GameUI_RoomTitle(&state, LANGUAGE_PORTUGUESE);
@@ -367,6 +380,35 @@ int main(void)
     state.room = ROOM_COURTYARD;
     GameUI_Scene(&state, LANGUAGE_ENGLISH);
     if (wall_color != BRICK || floor_color != FLOOR) return 12;
+    state.room = 1;
+    GameUI_Scene(&state, LANGUAGE_ENGLISH);
+    if (installed_color(PANEL) != RGB16(2, 3, 7) || wing_band_color != PANEL) return 13;
+    state.room = 43;
+    GameUI_Scene(&state, LANGUAGE_ENGLISH);
+    if (installed_color(PANEL) != RGB16(7, 4, 0)) return 14;
+    state.room = 53;
+    GameUI_Scene(&state, LANGUAGE_ENGLISH);
+    if (installed_color(PANEL) != RGB16(4, 2, 5)) return 15;
+    state.room = 99;
+    GameUI_Scene(&state, LANGUAGE_ENGLISH);
+    if (installed_color(PANEL) != RGB16(1, 5, 1)) return 16;
+    state.room = ROOM_CELL;
+    GameUI_Scene(&state, LANGUAGE_ENGLISH);
+    if (installed_color(BRICK) != RGB16(2, 4, 2)) return 17;
+    state.room = ROOM_DOGS;
+    GameUI_Scene(&state, LANGUAGE_ENGLISH);
+    if (installed_color(BRICK) != RGB16(6, 3, 0)) return 18;
+    state.room = ROOM_ELECTRIC_CHAIR;
+    GameUI_Scene(&state, LANGUAGE_ENGLISH);
+    if (installed_color(BRICK) != RGB16(0, 4, 0) || !chair_seen) return 19;
+    state.room = ROOM_GUARD;
+    guard_uniform_color = 0;
+    GameUI_Scene(&state, LANGUAGE_ENGLISH);
+    if (guard_uniform_color != INK) return 20;
+    state.room = ROOM_PRISONER;
+    prisoner_uniform_color = prisoner_stripes = 0;
+    GameUI_Scene(&state, LANGUAGE_ENGLISH);
+    if (prisoner_uniform_color != SHEET || prisoner_stripes != 5) return 21;
     return 0;
 }
 """,

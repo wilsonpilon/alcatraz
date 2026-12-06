@@ -42,6 +42,13 @@ verificações mínimas. Diagnóstico, abertura, comandos e jogo respeitam a
 escolha. Um logotipo de abertura inicial foi removido na versão 6.46 para
 liberar memória. As salas têm nomes; corredores variam entre três níveis de
 luz e podem apresentar rachaduras ou quadros de recados.
+No build 6.82, faixas diferenciam as alas (norte azul, sul verde, oeste
+laranja e leste roxo); celas usam tons cinza-esverdeados e o canil, laranja.
+O presidiário veste listras claras e escuras e os guardas usam uniforme
+escuro. A cena de R093 recebeu cadeira e tons verdes, mas continua
+inacessível pelas regras atuais. A paleta de 16 cores é compartilhada com
+os painéis; a legibilidade e as novas cores ainda precisam de avaliação
+visual no emulador e em hardware real.
 
 ## Som e narrativa
 
@@ -359,7 +366,11 @@ foi removido (6.46), liberando ~6 KB de pilha/dados, e o requisito de mapper
 foi retirado: o jogo usa apenas 64 KB de RAM. Player PSG+FM lê faixas em blocos
 de 64 bytes; efeitos de ações, movimento, morte e fuga usam canais reservados.
 O teste openMSX confirma atividade nos dois chips, recarga do buffer e efeitos
-PSG+FM. No build 6.80, `s__HEAP` começa em 0xD5C4, restando 1.346 bytes até o
+PSG+FM. No build 6.82, `s__HEAP` começa em 0xD8AC, restando 602 bytes até o
 topo da TPA (0xDB06), compartilhados com a pilha e o buffer de texto. Formato
 ALCM v1 definido e validado; tema original de abertura integrado. Próxima fase:
-compor as músicas das salas e revisar o teste de interação do jogo.
+compor as músicas das salas e revisar o teste de interação do jogo. A
+compilação e os 12 testes automatizados passaram; o teste openMSX `-RoomOnly`
+falhou ao enviar `DEBUG ROOM`, com repetição de letras na captura. O build
+copia os arquivos MSX-DOS 2 locais de `MSXgl\projects\targets\emul\dos2`
+para `out\disk`, mas o pacote de release não os distribui.

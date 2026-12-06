@@ -1,6 +1,6 @@
 # Alcatraz: A Fuga Impossível — manual
 
-**Build 6.80 — manual em construção.** Os setores O1–O4 estão implementados:
+**Build 6.82 — manual em construção.** Os setores O1–O4 estão implementados:
 de R079 até a fuga pelo poço em R084, com comandos e inventário bilíngues. O desvio
 O5 da pá e do dinheiro também está implementado. Armadilhas letais encerram
 a partida e oferecem reinício; exploração alternativa adicional, salvamento
@@ -41,6 +41,8 @@ O arquivo SC5 deve ser o distribuído com o executável. O pacote não inclui
 arquivos de sistema do MSX-DOS. A ausência ou leitura inválida de `OPENING.MUS`
 é indicada na abertura. Para compilar ou usar o disco de testes com
 openMSX, consulte as instruções do [README](README.md).
+O diretório de desenvolvimento `out\disk`, gerado pelo build, inclui os
+arquivos MSX-DOS 2 encontrados na instalação local do MSXgl; o ZIP não os inclui.
 
 1. Depois das verificações mínimas de DOS e modelo, a seleção de idioma
    aparece.
@@ -75,8 +77,15 @@ itens, personagens e perigos ou armadilhas. **Tab** alterna entre o mapa de
 objetos e a legenda; **Tab** novamente volta ao mapa, e outra tecla retorna
 ao jogo.
 Nos corredores, a iluminação alterna entre três níveis; rachaduras e quadros
-de recados variam conforme a sala. Ações produzem efeitos PSG+FM, incluindo
+de recados variam conforme a sala. As alas têm faixas de cores diferentes;
+as celas usam tons cinza-esverdeados e o canil, tons alaranjados. O preso usa
+uniforme listrado e os guardas, uniforme escuro. A cena da cadeira elétrica
+é verde, mas R093 ainda não é acessível durante a partida.
+Ações produzem efeitos PSG+FM, incluindo
 grades, tecido, corda e conversas sintetizadas.
+
+Pressione **Tab** ou digite **MAPA** (**MAP** em inglês) para abrir o mapa
+das salas visitadas; qualquer tecla retorna ao jogo.
 
 Use **N, S, L, O** ou as setas para norte, sul, leste e oeste; também são
 aceitos os nomes completos. Da cela R079, oeste leva às grades e ao guarda

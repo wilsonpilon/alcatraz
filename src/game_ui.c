@@ -12,6 +12,7 @@ static const u8 palette[32] = {
 	0x44,4, 0x77,7, 0x63,6, 0x43,3,
 	0x66,6, 0x26,4, 0x60,1, 0x12,1
 };
+static u8 scene_palette[32];
 
 static void fill(u16 x, u16 y, u16 right, u16 bottom, u8 color)
 {
@@ -119,6 +120,7 @@ static const c8* room_name(u8 room, Language language)
 	case ROOM_FIRE: return en ? "BURNING WING" : "ALA INCENDIADA";
 	case ROOM_ALARM: return en ? "ALARM HALL" : "SALA DO ALARME";
 	case ROOM_DOGS: return en ? "KENNEL" : "CANIL";
+	case ROOM_ELECTRIC_CHAIR: return en ? "ELECTRIC CHAIR" : "CADEIRA ELETRICA";
 	case ROOM_NEWSPAPER_DOOR: return en ? "OLD DOOR" : "PORTA ANTIGA";
 	case ROOM_MATCHES: return en ? "CHAPEL" : "CAPELA";
 	case ROOM_NEWSPAPER: return en ? "LIBRARY" : "BIBLIOTECA";
@@ -132,6 +134,59 @@ static const c8* room_name(u8 room, Language language)
 	if ((room - 1) % 14 > 9)
 		return en ? "EAST WING" : "ALA LESTE";
 	return en ? "CENTRAL WING" : "ALA CENTRAL";
+}
+
+static void set_palette_color(u8 index, u16 color)
+{
+	scene_palette[index * 2] = (u8)color;
+	scene_palette[index * 2 + 1] = (u8)(color >> 8);
+}
+
+static void set_scene_palette(u8 room)
+{
+	u8 i;
+	for (i = 0; i < sizeof(scene_palette); ++i)
+		scene_palette[i] = palette[i];
+
+	if (room == ROOM_CELL || room == ROOM_PRISONER)
+	{
+		set_palette_color(CEILING, RGB16(3, 4, 3));
+		set_palette_color(MORTAR, RGB16(2, 3, 2));
+		set_palette_color(BRICK, RGB16(2, 4, 2));
+		set_palette_color(BRICK_LIGHT, RGB16(3, 5, 3));
+		set_palette_color(FLOOR, RGB16(1, 2, 1));
+		set_palette_color(FLOOR_LIGHT, RGB16(2, 3, 2));
+		set_palette_color(PANEL, RGB16(2, 4, 2));
+	}
+	else if (room == ROOM_ELECTRIC_CHAIR)
+	{
+		set_palette_color(CEILING, RGB16(2, 4, 2));
+		set_palette_color(MORTAR, RGB16(0, 3, 0));
+		set_palette_color(BRICK, RGB16(0, 4, 0));
+		set_palette_color(BRICK_LIGHT, RGB16(1, 6, 1));
+		set_palette_color(FLOOR, RGB16(0, 2, 0));
+		set_palette_color(FLOOR_LIGHT, RGB16(1, 4, 1));
+		set_palette_color(PANEL, RGB16(0, 5, 0));
+	}
+	else if (room == ROOM_DOGS)
+	{
+		set_palette_color(MORTAR, RGB16(3, 3, 1));
+		set_palette_color(BRICK, RGB16(6, 3, 0));
+		set_palette_color(BRICK_LIGHT, RGB16(7, 5, 1));
+		set_palette_color(FLOOR, RGB16(4, 2, 0));
+		set_palette_color(FLOOR_LIGHT, RGB16(6, 3, 0));
+		set_palette_color(PANEL, RGB16(7, 4, 0));
+	}
+	else if (room <= 42)
+		set_palette_color(PANEL, RGB16(2, 3, 7));
+	else if (room > 98)
+		set_palette_color(PANEL, RGB16(1, 5, 1));
+	else if ((room - 1) % 14 < 5)
+		set_palette_color(PANEL, RGB16(7, 4, 0));
+	else if ((room - 1) % 14 > 9)
+		set_palette_color(PANEL, RGB16(4, 2, 5));
+
+	VDP_SetPalette(scene_palette);
 }
 
 void GameUI_RoomTitle(const GameState* state, Language language)
@@ -162,12 +217,16 @@ void GameUI_Scene(const GameState* state, Language language)
 	u8 floor = !corridor ? FLOOR :
 		(light == 0 ? FLOOR_LIGHT : light == 1 ? FLOOR : PANEL);
 	u8 floor_lines = floor == FLOOR_LIGHT ? FLOOR : FLOOR_LIGHT;
+	set_scene_palette(state->room);
 	GameUI_RoomTitle(state, language);
 	fill(4, 16, 151, 103, wall);
 	fill(4, 16, 151, 25, CEILING);
 	if (corridor && light == 0)
 		fill(68, 18, 78, 20, WHITE);
 	line(4, 25, 151, 25, STEEL);
+	if (state->room != ROOM_CELL && state->room != ROOM_PRISONER &&
+		state->room != ROOM_COURTYARD)
+		fill(4, 27, 151, 29, PANEL);
 	for (y = 34; y <= 76; y += 9)
 	{
 		line(4, y, 151, y, mortar);
@@ -183,7 +242,7 @@ void GameUI_Scene(const GameState* state, Language language)
 	if (state->room == ROOM_CELL)
 	{
 		fill(8, 31, 39, 81, INK);
-		fill(12, 35, 35, 77, BLUE);
+		fill(12, 35, 35, 77, BRICK_LIGHT);
 		for (x = 15; x < 36; x += 7)
 			fill(x, 35, x + 1, 77, STEEL);
 		line(12, 47, 35, 47, STEEL);
@@ -224,7 +283,8 @@ void GameUI_Scene(const GameState* state, Language language)
 			}
 		}
 		fill(48, 34, 98, 81, INK);
-		fill(54, 39, 92, 80, BLUE);
+		fill(54, 39, 92, 80,
+			state->room == ROOM_PRISONER ? BRICK_LIGHT : BLUE);
 		line(4, 26, 48, 34, STEEL);
 		line(151, 26, 98, 34, STEEL);
 		line(4, 82, 48, 81, floor_lines);
@@ -268,9 +328,11 @@ void GameUI_Scene(const GameState* state, Language language)
 		{
 			fill(108, 38, 118, 47, GOLD);
 			fill(105, 34, 121, 37, INK);
-			fill(108, 30, 118, 33, BLUE);
-			fill(104, 48, 122, 67, BLUE);
-			fill(109, 49, 116, 62, FLOOR_LIGHT);
+			fill(108, 30, 118, 33, INK);
+			fill(104, 48, 122, 67, INK);
+			fill(110, 49, 114, 52, STEEL);
+			line(105, 51, 121, 51, BLUE);
+			line(108, 56, 118, 56, BLUE);
 			fill(105, 68, 110, 82, INK);
 			fill(116, 68, 121, 82, INK);
 			fill(101, 51, 104, 65, GOLD);
@@ -306,6 +368,17 @@ void GameUI_Scene(const GameState* state, Language language)
 				line(89, 64, 92, 64, INK);
 			}
 		}
+		if (state->room == ROOM_ELECTRIC_CHAIR)
+		{
+			fill(69, 38, 94, 61, STEEL);
+			Draw_Box(69, 38, 94, 61, INK, VDP_OP_IMP);
+			fill(75, 43, 88, 57, INK);
+			fill(66, 61, 97, 66, STEEL);
+			fill(71, 66, 76, 78, STEEL);
+			fill(88, 66, 93, 78, STEEL);
+			fill(63, 78, 100, 81, INK);
+			line(81, 32, 81, 38, GOLD);
+		}
 		if (state->room == ROOM_WELL)
 		{
 			Draw_Box(63, 60, 99, 82, STEEL, VDP_OP_IMP);
@@ -318,11 +391,17 @@ void GameUI_Scene(const GameState* state, Language language)
 		{
 			fill(105, 38, 117, 47, GOLD);
 			fill(102, 34, 120, 37, INK);
-			fill(106, 30, 116, 33, BLUE);
-			fill(103, 48, 120, 67, BLUE);
-			fill(108, 49, 115, 62, FLOOR_LIGHT);
-			fill(104, 68, 109, 81, INK);
-			fill(115, 68, 120, 81, INK);
+			fill(106, 30, 116, 33, SHEET);
+			fill(103, 48, 120, 67, SHEET);
+			for (y = 50; y <= 66; y += 4)
+				line(103, y, 120, y, INK);
+			fill(104, 68, 109, 81, SHEET);
+			fill(115, 68, 120, 81, SHEET);
+			for (y = 71; y <= 79; y += 4)
+			{
+				line(104, y, 109, y, INK);
+				line(115, y, 120, y, INK);
+			}
 		}
 		if (state->room == ROOM_EARTH)
 		{
@@ -1081,7 +1160,6 @@ void GameUI_AudioStatus(Language language, AudioError error, u8 mode)
 void GameUI_Init(const GameState* state, Language language)
 {
 	VDP_EnableDisplay(FALSE);
-	VDP_SetPalette(palette);
 	VDP_CommandHMMV(0, 0, 256, 212, 0);
 	Print_SetBitmapFont(g_Font_MGL_Sample6);
 	Print_SetMode(PRINT_MODE_BITMAP);
